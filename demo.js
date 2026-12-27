@@ -87,7 +87,7 @@ window.JERRY_CFG = { api: 'DEMO', ls: 'jbhdemo_' };
   G.UrlFetchApp = { fetch: () => ({ getContentText: () => '{}', getResponseCode: () => 200 }) };
   G.Session = { getScriptTimeZone: () => 'Asia/Ho_Chi_Minh', getActiveUser: () => ({ getEmail: () => 'demo@jerry' }) };
   /* lưu / nạp kho dữ liệu demo */
-  const KEY = 'jbhdemo_db', VER = '1.8'; /* đổi VER khi đổi dữ liệu mẫu: máy đang giữ dữ liệu demo cũ sẽ tự nạp lại từ đầu */
+  const KEY = 'jbhdemo_db', VER = '1.11'; /* đổi VER khi đổi dữ liệu mẫu: máy đang giữ dữ liệu demo cũ sẽ tự nạp lại từ đầu */
   function luuKho() {
     const books = {}; Object.keys(BOOKS).forEach(id => { const b = BOOKS[id]; books[id] = { n: b.name, o: b.ord, s: {} }; b.getSheets().forEach(s => books[id].s[s.name] = s.d) });
     const tk = {}; Object.keys(PROPS).forEach(k => tk[k] = PROPS[k]);
@@ -148,7 +148,7 @@ const PHIEN_BAN = '1.0';
 const SHEETS = {
   CAIDAT: 'Cài đặt', COSO: 'Cơ sở', CA: 'Ca', NV: 'Nhân viên', TK: 'Tài khoản', VIEC: 'Việc mẫu', VS: 'Lịch vệ sinh', SOTAY: 'Sổ tay',
   LICH: 'Lịch ca', DK: 'Đăng ký ca', CC: 'Chấm công', VC: 'Việc ca', BG: 'Bàn giao', DUYET: 'Duyệt', XN: 'Xin nghỉ',
-  TIN: 'Tin nhắn', TP: 'Thưởng phạt', CHOT: 'Chốt tháng', HS: 'Hồ sơ yêu cầu', LOG: 'Log lỗi đăng nhập', NK: 'Nhật ký'
+  TIN: 'Tin nhắn', TP: 'Thưởng phạt', CHOT: 'Chốt tháng', HS: 'Hồ sơ yêu cầu', LOG: 'Log lỗi đăng nhập', NK: 'Nhật ký', LIXI: 'Lì xì'
 };
 const COLS = {
   'Cài đặt': ['Khóa', 'Giá trị', 'Ghi chú'],
@@ -171,9 +171,10 @@ const COLS = {
   'Chốt tháng': ['Tháng', 'QL gửi lúc', 'Khóa dữ liệu lúc', 'Gửi LĐ lúc', 'LĐ duyệt lúc', 'LĐ trả lại', 'QL xin mở sổ', 'Lịch tuần chốt', 'Ghi chú'],
   'Hồ sơ yêu cầu': ['Mã', 'Mã NV', 'Mục', 'Nội dung', 'Lúc', 'Trạng thái', 'Dữ liệu', 'Người xử lý', 'Lúc xử lý'],
   'Log lỗi đăng nhập': ['Lúc', 'Vai', 'Mã', 'Mã lỗi', 'Chi tiết', 'Thiết bị', 'Đã xử lý'],
-  'Nhật ký': ['Lúc', 'Người', 'Việc', 'Chi tiết']
+  'Nhật ký': ['Lúc', 'Người', 'Việc', 'Chi tiết'],
+  'Lì xì': ['Năm', 'Mã NV', 'Họ tên', 'Lúc', 'Bao số', 'Kết quả', 'Số tiền']
 };
-const TU_GHI = ['Tài khoản', 'Lịch ca', 'Đăng ký ca', 'Chấm công', 'Việc ca', 'Bàn giao', 'Duyệt', 'Xin nghỉ', 'Tin nhắn', 'Thưởng phạt', 'Chốt tháng', 'Hồ sơ yêu cầu', 'Log lỗi đăng nhập', 'Nhật ký'];
+const TU_GHI = ['Tài khoản', 'Lịch ca', 'Đăng ký ca', 'Chấm công', 'Việc ca', 'Bàn giao', 'Duyệt', 'Xin nghỉ', 'Tin nhắn', 'Thưởng phạt', 'Chốt tháng', 'Hồ sơ yêu cầu', 'Log lỗi đăng nhập', 'Nhật ký', 'Lì xì'];
 const LOI = {
   'DN-01': 'Sai mật khẩu', 'DN-02': 'Tài khoản chưa có hoặc đã nghỉ việc', 'DN-03': 'Tài khoản đang bị khóa tạm do sai nhiều lần',
   'DN-04': 'Hết phiên đăng nhập, cần đăng nhập lại', 'DN-05': 'Lỗi máy chủ'
@@ -214,7 +215,7 @@ const API = {
   dangKy: dangKy_, xinNghi: xinNghi_, dongYThay: dongYThay_, guiTin: guiTin_, docTin: docTin_, suaHoSo: suaHoSo_,
   duyet: duyet_, chotTP: chotTP_, guiKT: guiKT_, xinMoSo: xinMoSo_, luuViecMau: luuViecMau_, anhMau: anhMau_,
   luuCoSo: luuCoSo_, xinDoiMay: xinDoiMay_, duyetMay: duyetMay_, xepCa: xepCa_, chotLich: chotLich_, duyetXinNghi: duyetXinNghi_, xuLyHoSo: xuLyHoSo_, capMatKhau: capMatKhau_, moSo: moSo_,
-  chotThang: chotThang_, ldDuyet: ldDuyet_, veTuyenShip: veTuyenShip_
+  chotThang: chotThang_, ldDuyet: ldDuyet_, veTuyenShip: veTuyenShip_, lixiCfg: lixiCfg_, lixiBoc: lixiBoc_
 };
 
 /* ===================== TIỆN ÍCH SHEET ===================== */
@@ -247,6 +248,14 @@ function dow_(d) { return new Date(d + 'T12:00:00+07:00').getDay(); }
 function mon_(d) { const w = dow_(d); return addD_(d, w === 0 ? -6 : 1 - w); }
 function uid_(p) { return (p || '') + Utilities.getUuid().slice(0, 8); }
 function nk_(ai, viec, ct) { try { add_(SHEETS.NK, { 'Lúc': now_(), 'Người': ai, 'Việc': viec, 'Chi tiết': String(ct).slice(0, 4000) }); } catch (e) { } }
+/* 27/12: ca bán hàng chỉ có A, B, C. Cùng người, cùng ngày, cùng cơ sở mà có A+B hoặc B+C thì nối thành một ca liền AB / BC / ABC */
+function gopLich_(L) {
+  const G = {}, out = []; L.forEach(r => { const k = r[0] + '|' + r[1] + '|' + r[2]; (G[k] = G[k] || []).push(r[3]); });
+  Object.keys(G).forEach(k => { const [id, d, site] = k.split('|'); const cas = G[k]; const co = ['A', 'B', 'C'].filter(c => cas.indexOf(c) >= 0); const khac = cas.filter(c => ['A', 'B', 'C'].indexOf(c) < 0);
+    let run = []; const ra = []; co.forEach(c => { if (run.length && 'ABC'.indexOf(c) !== 'ABC'.indexOf(run[run.length - 1]) + 1) { ra.push(run.join('')); run = []; } run.push(c); }); if (run.length) ra.push(run.join(''));
+    ra.concat(khac).forEach(c => out.push([id, d, site, c])); });
+  return out;
+}
 function str_(x) { return x === null || x === undefined ? '' : String(x); }
 
 /* ===================== ĐĂNG NHẬP ===================== */
@@ -468,7 +477,7 @@ function khoiDong_(o, u) {
   }));
   const vsDow = {}; const TH = { 'Chủ nhật': 0, 'Thứ 2': 1, 'Thứ 3': 2, 'Thứ 4': 3, 'Thứ 5': 4, 'Thứ 6': 5, 'Thứ 7': 6 }; rows_(SHEETS.VS).forEach(r => { if (TH[r['Thứ']] !== undefined) vsDow[TH[r['Thứ']]] = r['Nội dung']; });
   const inR = d => d >= tu && d <= den;
-  const sch = rows_(SHEETS.LICH).filter(r => inR(r['Ngày'])).map(r => [r['Mã NV'], r['Ngày'], r['Cơ sở'], r['Ca']]);
+  const sch = gopLich_(rows_(SHEETS.LICH).filter(r => inR(r['Ngày'])).map(r => [r['Mã NV'], r['Ngày'], r['Cơ sở'], r['Ca']]));
   const BGS = {}; rows_(SHEETS.BG).forEach(r => { if (r['Nháp'] !== 'x') BGS[r['Ngày'] + '|' + r['Cơ sở'] + '|' + r['Ca']] = 1; }); const nowM = toM_(hm_());
   const att = rows_(SHEETS.CC).filter(r => inR(r['Ngày']) && (u.vai !== 'nv' || r['Mã NV'] === u.id || r['Ngày'] === t)).map(r => ({
     k: r['Mã dòng'], id: r['Mã NV'], d: r['Ngày'], site: r['Cơ sở'], ca: r['Ca'], vai: r['Vai'], in: r['Giờ vào'] ? toM_(hmCell_(r['Giờ vào'])) : null, out: r['Giờ ra'] ? toM_(hmCell_(r['Giờ ra'])) : null,
@@ -486,6 +495,8 @@ function khoiDong_(o, u) {
     /* Tuyến ship: nhân viên 'ban' (xem, xếp tuyến, duyệt đơn shipper xin); quản lý, kế toán, lãnh đạo 'ql'. Vé 15 phút, app tự lấy vé mới */
     tuyenShip: linkTuyenShip_(u),
     cfg: { traLuong: +cfg_('NGAY_TRA_LUONG', 10), hanQL: +cfg_('HAN_QUAN_LY', 6), hanKT: +cfg_('HAN_KE_TOAN', 8), sotay: soTay_() } };
+  /* quản lý (và lãnh đạo) lấy từ trang Nhân viên: app hiện đúng tên trong Sheet, không dùng tên mẫu */
+  out.quanLy = NV.filter(r => vai_(r['Vai trò']) === 'ql' && r['Trạng thái'] !== 'Đã nghỉ').map(r => ({ id: r['Mã'], name: str_(r['Họ tên']), role: str_(r['Vai trò']) || 'Quản lý' }));
   if (u.vai !== 'nv') {
     out.duyet = rows_(SHEETS.DUYET).filter(r => r['Ngày'] >= tu).map(r => ({ loai: r['Loại'], k: r['Mã dòng'], st: r['Quyết định'], v: +r['Giá trị'] || 0, note: r['Ghi chú'], by: r['Người duyệt'], at: r['Lúc'] }));
     out.tp = rows_(SHEETS.TP).filter(r => String(r['Tháng']) >= tu.slice(0, 7)).map(r => ({ m: String(r['Tháng']), id: r['Mã NV'], cc: num_(r['Chuyên cần']), caA: num_(r['Ca A']), gl: num_(r['Giờ làm']), vs: num_(r['Vệ sinh']), td: num_(r['Trả đơn']), ds: num_(r['Đi đơn sớm']), khac: num_(r['Thưởng khác']), phat: num_(r['Phạt']), note: r['Ghi chú'], st: r['Trạng thái'] }));
@@ -498,6 +509,7 @@ function khoiDong_(o, u) {
   } else {
     out.duyet = out.duyet || rows_(SHEETS.DUYET).filter(r => r['Mã NV'] === u.id && r['Ngày'] >= tu).map(r => ({ loai: r['Loại'], k: r['Mã dòng'], st: r['Quyết định'], v: +r['Giá trị'] || 0, note: r['Ghi chú'], by: r['Người duyệt'], at: r['Lúc'] }));
   }
+  out.lixi = lixiTT_(u);
   return out;
 }
 function thieuBG_(r, BGS, t, nowM) {
@@ -542,7 +554,7 @@ function chamCong_(o, u) {
   if (tkr && o.dev) { if (!tkr['Thiết bị']) set_(SHEETS.TK, tkr._r, { 'Thiết bị': o.dev, 'Tên thiết bị': o.devName || '', 'Ngày đăng ký máy': today_() }); else if (tkr['Thiết bị'] !== o.dev) return { ok: false, code: 'TB-01', err: 'Máy này chưa được đăng ký chấm công cho bạn. Vào Tài khoản → Thiết bị chấm công → Xin đổi sang máy này.' }; }
   const t = today_(); const gio = hm_(); const ph = toM_(gio);
   const lich = rows_(SHEETS.LICH).filter(r => r['Mã NV'] === u.id && r['Ngày'] === t);
-  const site = o.site; const ca = o.ca || (lich.find(r => r['Cơ sở'] === site) || lich[0] || {})['Ca'] || '';
+  const site = o.site; const lg = gopLich_(lich.map(r => [u.id, t, r['Cơ sở'], r['Ca']])); const ca = o.ca || (lg.find(r => r[2] === site) || lg[0] || [])[3] || '';
   const caRow = rows_(SHEETS.CA).find(r => r['Cơ sở'] === site && r['Mã ca'] === ca);
   const cs = rows_(SHEETS.COSO).find(r => r['Mã'] === site);
   let canh = '';
@@ -640,7 +652,13 @@ function suaHoSo_(o, u) { add_(SHEETS.HS, { 'Mã': uid_('HS'), 'Mã NV': u.id, '
 /** Nhân viên tự cập nhật thông tin chung (họ tên, ngày sinh, SĐT) — không cần kế toán duyệt. */
 function capNhatTT_(o, u) {
   const r = rows_(SHEETS.NV).find(x => x['Mã'] === u.id); if (!r) return { ok: false, err: 'Không thấy hồ sơ.' };
-  const v = {}; if (o.ten) v['Họ tên'] = String(o.ten).trim(); if (o.sinh) v['Ngày sinh'] = o.sinh; if (o.sdt) v['SĐT'] = "'" + String(o.sdt).replace(/[^\d+]/g, '');
+  /* 27/12: thông tin chung ô đang trống thì lưu luôn; đã có mà khác thì gửi kế toán duyệt */
+  const v = {}; const doi = {}; const ten = String(o.ten || '').trim(), sinh = String(o.sinh || '').trim(), sdt = String(o.sdt || '').replace(/[^\d+]/g, '');
+  const cuSinh = r['Ngày sinh'] instanceof Date ? Utilities.formatDate(r['Ngày sinh'], TZ, 'yyyy-MM-dd') : str_(r['Ngày sinh']).slice(0, 10);
+  [['Họ tên', ten, str_(r['Họ tên']).trim(), 'ten'], ['Ngày sinh', sinh, cuSinh, 'sinh'], ['SĐT', sdt, str_(r['SĐT']).replace(/[^\d+]/g, ''), 'sdt']].forEach(([k, moi, cu, key]) => {
+    if (!moi || moi === cu) return; if (!cu) v[k] = k === 'SĐT' ? "'" + moi : moi; else doi[key] = moi; });
+  let guiTT = false;
+  if (Object.keys(doi).length) { suaHoSo_({ muc: 'Thông tin chung', t: [doi.ten ? 'Họ tên: ' + doi.ten : '', doi.sinh ? 'Ngày sinh: ' + doi.sinh.split('-').reverse().join('/') : '', doi.sdt ? 'SĐT: ' + doi.sdt : ''].filter(Boolean).join(' · '), dl: { tt: doi } }, u); guiTT = true; }
   /* tài khoản nhận lương (lần đăng nhập đầu): ô đang trống thì lưu luôn; đã có mà khác thì gửi kế toán duyệt */
   let guiKT = false;
   if (o.nh === 'Tiền mặt') { v['Ngân hàng'] = 'Tiền mặt'; v['Số tài khoản'] = ''; }
@@ -652,7 +670,7 @@ function capNhatTT_(o, u) {
   }
   set_(SHEETS.NV, r._r, v); nk_(u.id, 'Tự cập nhật thông tin', JSON.stringify(v));
   if (o.xn) { const tk = rows_(SHEETS.TK).find(x => x['Mã'] === u.id); if (tk) set_(SHEETS.TK, tk._r, { 'Xác nhận thông tin': now_() }); }
-  return { guiKT: guiKT };
+  return { guiKT: guiKT || guiTT, guiTT: guiTT };
 }
 
 /* ===================== QUẢN LÝ ===================== */
@@ -719,6 +737,7 @@ function xuLyHoSo_(o, u) {
   const ok = o.st === 'Đã cập nhật' || o.st === 'dongy';
   set_(SHEETS.HS, r._r, { 'Trạng thái': ok ? 'Đã cập nhật' : 'Không đồng ý', 'Người xử lý': u.id, 'Lúc xử lý': now_() });
   const dl = safeJ_(r['Dữ liệu'], null);
+  if (ok && dl && dl.tt) { const nv = rows_(SHEETS.NV).find(x => x['Mã'] === r['Mã NV']); if (nv) { const w = {}; if (dl.tt.ten) w['Họ tên'] = dl.tt.ten; if (dl.tt.sinh) w['Ngày sinh'] = dl.tt.sinh; if (dl.tt.sdt) w['SĐT'] = "'" + dl.tt.sdt; set_(SHEETS.NV, nv._r, w); } }
   if (ok && dl && dl.bank) { const nv = rows_(SHEETS.NV).find(x => x['Mã'] === r['Mã NV']); if (nv) set_(SHEETS.NV, nv._r, { 'Ngân hàng': dl.bank, 'Số tài khoản': "'" + dl.stk, 'Chủ tài khoản': dl.chu || '' }); }
   guiTinHT_(r['Mã NV'], 'Thông báo', ok ? 'Kế toán đã cập nhật ' + r['Mục'] + ' của bạn.' : 'Kế toán không đồng ý thay đổi ' + r['Mục'] + (o.ly ? ': ' + o.ly : '') + '. Nhắn kế toán nếu cần.');
   return {};
@@ -742,6 +761,102 @@ function ldDuyet_(o, u) {
   return { chot: chotState_() };
 }
 
+
+/* ===================== LÌ XÌ TẾT (kế toán bật/tắt, chỉ mở dịp Tết âm lịch) =====================
+   Cài đặt lưu ở trang Cài đặt: LIXI_BAT (x = bật), LIXI_CFG (JSON). Ai đã nhận ghi ở trang 'Lì xì' (tự ghi, khóa).
+   Kế toán thấy mục từ 30 ngày trước Tết đến hết mùng 15. Nhân viên bốc bao từ mùng 1 đến hết mùng 10, mỗi người một lần mỗi năm.
+   Cách chia: 'ngaunhien' = theo số suất từng mức, hết suất thì là lời chúc; 'deu' = ai cũng một mức; 'chuc' = chỉ lời chúc. */
+const AL_=(()=>{const PI=Math.PI,INT=Math.floor,TZ=7;
+function jd(dd,mm,yy){const a=INT((14-mm)/12),y=yy+4800-a,m=mm+12*a-3;let j=dd+INT((153*m+2)/5)+365*y+INT(y/4)-INT(y/100)+INT(y/400)-32045;if(j<2299161)j=dd+INT((153*m+2)/5)+365*y+INT(y/4)-32083;return j}
+function fromJd(j){let a,b,c;if(j>2299160){a=j+32044;b=INT((4*a+3)/146097);c=a-INT(b*146097/4)}else{b=0;c=j+32082}const d=INT((4*c+3)/1461),e=c-INT(1461*d/4),m=INT((5*e+2)/153);return[e-INT((153*m+2)/5)+1,m+3-12*INT(m/10),b*100+d-4800+INT(m/10)]}
+function newMoon(k){const T=k/1236.85,T2=T*T,T3=T2*T,dr=PI/180;let Jd1=2415020.75933+29.53058868*k+0.0001178*T2-0.000000155*T3;Jd1+=0.00033*Math.sin((166.56+132.87*T-0.009173*T2)*dr);const M=359.2242+29.10535608*k-0.0000333*T2-0.00000347*T3,Mpr=306.0253+385.81691806*k+0.0107306*T2+0.00001236*T3,F=21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3;let C1=(0.1734-0.000393*T)*Math.sin(M*dr)+0.0021*Math.sin(2*dr*M)-0.4068*Math.sin(Mpr*dr)+0.0161*Math.sin(dr*2*Mpr)-0.0004*Math.sin(dr*3*Mpr)+0.0104*Math.sin(dr*2*F)-0.0051*Math.sin(dr*(M+Mpr))-0.0074*Math.sin(dr*(M-Mpr))+0.0004*Math.sin(dr*(2*F+M))-0.0004*Math.sin(dr*(2*F-M))-0.0006*Math.sin(dr*(2*F+Mpr))+0.0010*Math.sin(dr*(2*F-Mpr))+0.0005*Math.sin(dr*(2*Mpr+M));const deltat=T<-11?0.001+0.000839*T+0.0002261*T2-0.00000845*T3-0.000000081*T*T3:-0.000278+0.000265*T+0.000262*T2;return Jd1+C1-deltat}
+function nm(k){return INT(newMoon(k)+0.5+TZ/24)}
+function sunLong(j){const T=(j-2451545.5-TZ/24)/36525,T2=T*T,dr=PI/180,M=357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2,L0=280.46645+36000.76983*T+0.0003032*T2;let DL=(1.914600-0.004817*T-0.000014*T2)*Math.sin(dr*M)+(0.019993-0.000101*T)*Math.sin(dr*2*M)+0.000290*Math.sin(dr*3*M);let L=(L0+DL)*dr;L=L-PI*2*INT(L/(PI*2));return INT(L/PI*6)}
+function m11(yy){const off=jd(31,12,yy)-2415021;const k=INT(off/29.530588853);let n=nm(k);if(sunLong(n)>=9)n=nm(k-1);return n}
+function leapOff(a11){const k=INT((a11-2415021.076998695)/29.530588853+0.5);let last=0,i=1,arc=sunLong(nm(k+i));do{last=arc;i++;arc=sunLong(nm(k+i))}while(arc!=last&&i<14);return i-1}
+function toSolar(ld,lm,ly,leap){let a11,b11;if(lm<11){a11=m11(ly-1);b11=m11(ly)}else{a11=m11(ly);b11=m11(ly+1)}const k=INT(0.5+(a11-2415021.076998695)/29.530588853);let off=lm-11;if(off<0)off+=12;if(b11-a11>365){const lo=leapOff(a11);let lpm=lo-2;if(lpm<0)lpm+=12;if(leap&&lm!=lpm)return null;if(leap||off>=lo)off+=1}const ms=nm(k+off);return fromJd(ms+ld-1)}
+return{toSolar}})();
+function ngayTet_(y) { const r = AL_.toSolar(1, 1, y, 0); return r[2] + '-' + ('0' + r[1]).slice(-2) + '-' + ('0' + r[0]).slice(-2); }
+/* Tết đang tới gần hoặc vừa qua: năm âm lịch, ngày mùng 1, khoảng kế toán thấy mục, khoảng nhân viên bốc bao */
+function dipTet_(t) {
+  t = t || today_(); let y = +t.slice(0, 4); let tet = ngayTet_(y);
+  if (t > addD_(tet, 14)) { y++; tet = ngayTet_(y); }
+  const D = { nam: y, tet: tet, ktTu: addD_(tet, -30), ktDen: addD_(tet, 14), nvTu: tet, nvDen: addD_(tet, 9) };
+  /* LIXI_THU = x trong Cài đặt: mở thử ngay hôm nay để kiểm tra (xóa dòng này khi chạy thật) */
+  if (String(cfg_('LIXI_THU', '')).toLowerCase() === 'x') { if (t < D.ktTu) D.ktTu = t; if (t < D.nvTu) D.nvTu = t; }
+  return D;
+}
+function lixiCfgDoc_() {
+  let c = {}; try { c = JSON.parse(cfg_('LIXI_CFG', '{}') || '{}'); } catch (e) { c = {}; }
+  return { kieu: ['ngaunhien', 'deu', 'chuc'].includes(c.kieu) ? c.kieu : 'ngaunhien', muc: (c.muc || []).map(x => ({ v: Math.max(0, Math.round(+x.v || 0)), n: Math.max(0, Math.round(+x.n || 0)) })).filter(x => x.v > 0 && x.n > 0), deu: Math.max(0, Math.round(+c.deu || 0)),
+    toiThieu: c.toiThieu === undefined || c.toiThieu === '' ? 10000 : Math.max(0, Math.round(+c.toiThieu || 0)), bat: String(cfg_('LIXI_BAT', '')).toLowerCase() === 'x' };
+}
+function lixiDaNhan_(nam) { return sh_(SHEETS.LIXI).getLastRow() > 1 ? rows_(SHEETS.LIXI).filter(r => String(r['Năm']) === String(nam)) : []; }
+/* người nhận: nhân viên và quản lý đang làm (giống app Ship: shipper và quản lý) */
+function lixiNguoiNhan_() { return rows_(SHEETS.NV).filter(r => ['nv', 'ql'].includes(vai_(r['Vai trò'])) && r['Trạng thái'] !== 'Đã nghỉ'); }
+/* Chia n bao tiền theo tỷ lệ số suất còn lại (giống chiaBao_ của app Ship): mức nào còn suất có ít nhất 1 bao, không vượt số suất còn; dư thì ưu tiên mức nhỏ.
+   ds: [{v, con}] → mảng số tiền (có thể ít hơn n nếu hết suất) */
+function chiaBao_(ds, n) {
+  const L = ds.filter(m => m.con > 0).sort((a, b) => a.v - b.v); if (!L.length) return [];
+  const tong = L.reduce((t, m) => t + m.con, 0), k = Math.min(n, tong);
+  let a = L.map(m => ({ v: m.v, con: m.con, so: 0, t: k * m.con / tong }));
+  if (a.length > k) a = a.slice().sort((x, y) => y.con - x.con || x.v - y.v).slice(0, k).sort((x, y) => x.v - y.v);
+  a.forEach(x => x.so = 1); let du = k - a.length;
+  while (du > 0) { let b = null; a.forEach(x => { if (x.so < x.con && (!b || x.t - x.so > b.t - b.so + 1e-9)) b = x; }); if (!b) break; b.so++; du--; }
+  const out = []; a.forEach(x => { for (let i = 0; i < x.so; i++) out.push(x.v); }); return out;
+}
+/* 6 bao cho một lượt bốc: ngẫu nhiên theo suất = 5 bao tiền + 1 bao lời chúc; hết suất thì bao tiền về mức tối thiểu (tối thiểu 0 thì thành lời chúc) */
+function lixiSauBao_(c, L) {
+  if (c.kieu === 'chuc') return Array.from({ length: 6 }, () => ({ k: 'chuc', v: 0 }));
+  if (c.kieu === 'deu') return Array.from({ length: 6 }, () => ({ k: 'tien', v: c.deu }));
+  const con = c.muc.map(m => ({ v: m.v, con: m.n - L.filter(r => r['Kết quả'] === 'Tiền' && (+r['Số tiền'] || 0) === m.v).length }));
+  const tien = chiaBao_(con, 5).map(v => ({ k: 'tien', v }));
+  while (tien.length < 5) tien.push(c.toiThieu > 0 ? { k: 'toithieu', v: c.toiThieu } : { k: 'chuc', v: 0 });
+  const B = tien.concat([{ k: 'chuc', v: 0 }]);
+  for (let i = B.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = B[i]; B[i] = B[j]; B[j] = t; }
+  return B;
+}
+/* gửi kèm khoiDong: nhân viên / quản lý biết có được bốc bao không, đã bốc chưa */
+function lixiTT_(u) {
+  try {
+    const t = today_(), D = dipTet_(t), c = lixiCfgDoc_();
+    const mo = c.bat && t >= D.nvTu && t <= D.nvDen && ['nv', 'ql'].includes(u.vai);
+    const r = mo ? lixiDaNhan_(D.nam).find(x => x['Mã NV'] === u.id) : null;
+    return { nam: D.nam, tet: D.tet, mo: mo, da: r ? { tien: +r['Số tiền'] || 0, bao: +r['Bao số'] || 0, kq: str_(r['Kết quả']), luc: str_(r['Lúc']) } : null, ktHien: u.vai === 'kt' && t >= D.ktTu && t <= D.ktDen };
+  } catch (e) { return { mo: false }; }
+}
+/* kế toán: xem / lưu cài đặt lì xì */
+function lixiCfg_(o, u) {
+  if (u.vai !== 'kt') throw new Error('Chỉ kế toán cài đặt lì xì.');
+  const t = today_(), D = dipTet_(t);
+  if (o.luu) {
+    if (t < D.ktTu || t > D.ktDen) throw new Error('Mục lì xì chỉ mở từ ' + dmy_(D.ktTu) + ' đến ' + dmy_(D.ktDen) + '.');
+    const x = o.luu; const c = { kieu: ['ngaunhien', 'deu', 'chuc'].includes(x.kieu) ? x.kieu : 'ngaunhien', muc: (x.muc || []).map(m => ({ v: Math.round(+m.v || 0), n: Math.round(+m.n || 0) })).filter(m => m.v > 0 && m.n > 0).slice(0, 8), deu: Math.round(+x.deu || 0), toiThieu: Math.max(0, Math.round(+x.toiThieu || 0)) };
+    if (c.kieu === 'deu' && !c.deu) throw new Error('Nhập số tiền mỗi người.');
+    if (c.kieu === 'ngaunhien' && !c.muc.length) throw new Error('Nhập ít nhất một mức tiền và số suất.');
+    setCfg_('LIXI_CFG', JSON.stringify(c)); setCfg_('LIXI_BAT', x.bat ? 'x' : '');
+    nk_(u.id, 'Cài đặt lì xì', (x.bat ? 'Bật' : 'Tắt') + ' · ' + JSON.stringify(c));
+  }
+  const c = lixiCfgDoc_(), L = lixiDaNhan_(D.nam), NV = lixiNguoiNhan_();
+  const dung = {}; L.forEach(r => { if (r['Kết quả'] === 'Tiền') { const v = +r['Số tiền'] || 0; dung[v] = (dung[v] || 0) + 1; } });
+  return { cfg: c, dip: D, tong: NV.length, nhan: L.map(r => ({ id: r['Mã NV'], ten: r['Họ tên'], at: str_(r['Lúc']), tien: +r['Số tiền'] || 0, kq: str_(r['Kết quả']) })), daChi: L.reduce((s, r) => s + (+r['Số tiền'] || 0), 0), dung: dung };
+}
+/* nhân viên / quản lý bốc bao: máy chủ dựng 6 bao, người dùng chọn 1, chỉ bao được chọn mới trừ suất; mỗi người một lần mỗi năm */
+function lixiBoc_(o, u) {
+  const t = today_(), D = dipTet_(t), c = lixiCfgDoc_();
+  if (!['nv', 'ql'].includes(u.vai)) throw new Error('Lì xì dành cho nhân viên và quản lý.');
+  if (!c.bat || t < D.nvTu || t > D.nvDen) throw new Error('Lì xì Tết hiện chưa mở.');
+  const L = lixiDaNhan_(D.nam); const cu = L.find(r => r['Mã NV'] === u.id);
+  const me = rows_(SHEETS.NV).find(r => r['Mã'] === u.id) || {};
+  const ngayTet = Math.round((new Date(t + 'T12:00:00') - new Date(D.tet + 'T12:00:00')) / 864e5) + 1;
+  if (cu) return { cu: true, tien: +cu['Số tiền'] || 0, kq: str_(cu['Kết quả']), bao: +cu['Bao số'] || 0, ten: me['Họ tên'] || '', ma: u.id, luc: str_(cu['Lúc']).slice(11, 16), mung: ngayTet };
+  const B = lixiSauBao_(c, L), i = Math.max(0, Math.min(5, +o.bao || 0)), b = B[i];
+  const kq = b.k === 'tien' ? 'Tiền' : b.k === 'toithieu' ? 'Tối thiểu' : 'Lời chúc';
+  const luc = now_();
+  add_(SHEETS.LIXI, { 'Năm': D.nam, 'Mã NV': u.id, 'Họ tên': me['Họ tên'] || '', 'Lúc': luc, 'Bao số': i + 1, 'Kết quả': kq, 'Số tiền': b.v || 0 });
+  return { bao6: B.map(x => ({ k: x.k === 'toithieu' ? 'tien' : x.k, v: x.v })), chon: i, tien: b.v || 0, kq: kq, ten: me['Họ tên'] || '', ma: u.id, luc: String(luc).slice(11, 16), mung: ngayTet };
+}
+
 /**
  * BÁO CÁO (bản 25/12/2026, theo mẫu file của đội Ship)
  * Mỗi năm 2 file Google Sheet:
@@ -750,7 +865,7 @@ function ldDuyet_(o, u) {
  * Ô nền vàng nhạt = kế toán điền tay (Thưởng khác, Phạt khác, Ghi chú kế toán). App đọc lại khi bấm "Cập nhật từ Google Sheet".
  */
 const XANH = '#3E2216', DAI = '#EADCC8', SOC = '#FAF5EE', KE = '#E2D3BF', VANG = '#FFF8E1', XAM = '#7A6250', HONG = '#FBE9EE', DO = '#A3231A';
-const MAU_CA = { A: ['#F2C14E', '#4A2F00'], B: ['#4FB286', '#FFFFFF'], BC: ['#E07B39', '#FFFFFF'], C: ['#5B73C9', '#FFFFFF'] };
+const MAU_CA = { A: ['#F2C14E', '#4A2F00'], B: ['#4FB286', '#FFFFFF'], C: ['#5B73C9', '#FFFFFF'], AB: ['#E58A2E', '#FFFFFF'], BC: ['#2E9C9C', '#FFFFFF'], ABC: ['#8A5A3C', '#FFFFFF'] };
 
 /** Số liệu chấm công một tháng: mỗi ca một dòng. */
 function ccThang_(m) {
@@ -830,9 +945,9 @@ function xuatBaoCao_(m) {
   /* ===== FILE CHẤM CÔNG ===== */
   const fc = fileNam_('cc', nam); let s = fc.getSheetByName(ten) || fc.insertSheet(ten);
   dauTrang2_(s, 'BẢNG CHẤM CÔNG THÁNG ' + th + '/' + nam, 'Jerry Bakery · Bộ phận bán hàng · tự động từ app chấm công · cập nhật ' + now_(), 'TRẠNG THÁI: ' + tt);
-  const kh = [['A', 'Ca A 06:00–11:30'], ['B', 'Ca B 12:00–17:00'], ['BC', 'Ca BC 12:00–20:00'], ['C', 'Ca C 16:00–20:00']];
+  const kh = [['A', 'Ca A 06:00–12:00'], ['B', 'Ca B 12:00–17:30'], ['C', 'Ca C 16:00–20:00'], ['AB', 'A+B liền 06:00–17:30'], ['BC', 'B+C liền 12:00–20:00']];
   s.getRange(4, 1).setValue('KÝ HIỆU').setFontWeight('bold').setFontColor(XANH);
-  kh.forEach((k, i) => { s.getRange(4, 4 + i * 5).setValue(k[0]).setBackground(MAU_CA[k[0]][0]).setFontColor(MAU_CA[k[0]][1]).setFontWeight('bold').setHorizontalAlignment('center'); s.getRange(4, 5 + i * 5).setValue(k[1]).setFontColor(XAM); });
+  kh.forEach((k, i) => { s.getRange(4, 4 + i * 4).setValue(k[0]).setBackground(MAU_CA[k[0]][0]).setFontColor(MAU_CA[k[0]][1]).setFontWeight('bold').setHorizontalAlignment('center'); s.getRange(4, 5 + i * 4).setValue(k[1]).setFontColor(XAM); });
   [['AC', 'Làm 2 ca trong ngày (ghi liền mã ca)'], ['P', 'Nghỉ có phép, đã duyệt'], ['A', 'Chữ đỏ: ca đó đi muộn'], ['', 'Cột chủ nhật tô hồng · nền vàng: bổ sung giờ chờ duyệt']].forEach((k, i) => { const c = s.getRange(5, 4 + i * 5); c.setValue(k[0]).setHorizontalAlignment('center').setFontWeight('bold'); if (i === 2) c.setFontColor(DO); if (i === 3) c.setBackground(VANG); s.getRange(5, 5 + i * 5).setValue(k[1]).setFontColor(XAM); });
   const c0 = 5, cT = c0 + 31; // cột ngày 1 ở cột E
   const cot = ['STT', 'Mã NV', 'Họ tên', 'Cơ sở'].concat(Array.from({ length: 31 }, (_, i) => i < nDay ? String(i + 1) : '')).concat(['Ngày làm', 'Số ca', 'Giờ làm', 'Bổ sung duyệt (phút)', 'Lần muộn', 'Phút muộn']);
@@ -1045,6 +1160,19 @@ function onOpen() {
     .addItem('Chấm ảnh AI ngay', 'aiChamAnh')
     .addToUi();
 }
+/* 27/12: ca chuẩn bán hàng A 06:00–12:00 · B 12:00–17:30 · C 16:00–20:00; ca nối AB, BC, ABC để app tính giờ khi một người làm liền 2–3 ca.
+   Chạy lại cài đặt thì tự thêm ca còn thiếu và đổi giờ mặc định cũ (A 11:30, B 17:00) sang giờ mới; giờ chị đã tự sửa khác thì giữ nguyên. */
+function chuanCa_() {
+  const CHUAN = [['A', '06:00', '12:00'], ['B', '12:00', '17:30'], ['C', '16:00', '20:00'], ['AB', '06:00', '17:30'], ['BC', '12:00', '20:00'], ['ABC', '06:00', '20:00']];
+  const CU = { A: ['06:00', '11:30'], B: ['12:00', '17:00'] };
+  let sites = rows_(SHEETS.COSO).map(r => r['Mã']).filter(Boolean); if (!sites.length) sites = ['DVN', 'TC'];
+  const L = rows_(SHEETS.CA);
+  sites.forEach(st => CHUAN.forEach(([ma, a, b]) => {
+    const r = L.find(x => x['Cơ sở'] === st && x['Mã ca'] === ma);
+    if (!r) { add_(SHEETS.CA, { 'Cơ sở': st, 'Mã ca': ma, 'Bắt đầu': a, 'Kết thúc': b }); return; }
+    const cu = CU[ma]; if (cu && hmCell_(r['Bắt đầu']) === cu[0] && hmCell_(r['Kết thúc']) === cu[1]) set_(SHEETS.CA, r._r, { 'Bắt đầu': a, 'Kết thúc': b });
+  }));
+}
 function caiDatLanDau() {
   const ss = ss_();
   Object.keys(COLS).forEach((n, i) => {
@@ -1071,7 +1199,7 @@ function caiDatLanDau() {
   themKhoa('TEN_SHIP_GOI', 'Quang Huy=Huy lớn; Đình Huy=Huy bé', 'Tên gọi ngắn ở tab Lịch Ship cho người trùng tên (Tên đầy đủ hoặc 2 chữ cuối = tên gọi, cách nhau bằng dấu ;)');
   themKhoa('LINK_SHIP', 'https://docs.google.com/spreadsheets/d/1oyOwZ3r50k6TD_VQ_nkuXpeoBoB2mw07ZEqVI0QOl4U/edit', 'Link file "Jerry Ship · Dữ liệu" để tab Lịch Ship lấy lịch thật (chỉ đọc trang Lịch ca, Lịch ca - Yêu cầu, Nhân sự, Quy định)');
   vd(SHEETS.COSO, [['DVN', 'ĐVN', 'Đặng Văn Ngữ', '', '', '100', 'Quầy thu ngân', '', 'Tủ bánh', '', 'Cửa ra vào', ''], ['TC', 'Trại Cá', 'Trại Cá', '', '', '100', 'Quầy thu ngân', '', 'Tủ mát', '', 'Kệ hộp', '']]);
-  vd(SHEETS.CA, [['DVN', 'A', '06:00', '11:30'], ['DVN', 'B', '12:00', '17:00'], ['DVN', 'BC', '12:00', '20:00'], ['DVN', 'C', '16:00', '20:00'], ['TC', 'A', '06:00', '11:30'], ['TC', 'B', '12:00', '17:00'], ['TC', 'BC', '12:00', '20:00'], ['TC', 'C', '16:00', '20:00']]);
+  chuanCa_();
   vd(SHEETS.VS, [['Thứ 2', 'Lau cửa; giá xe bánh; tủ đông'], ['Thứ 3', 'Chà sân ngoài; phân loại hộp/nắp; tủ đông'], ['Thứ 4', 'Lau cửa; giá xe bánh; tủ đông'], ['Thứ 5', 'Cọ dép; tủ đông'], ['Thứ 6', 'Lau thùng hộp/nắp; fill hộp nắp; tủ đông'], ['Thứ 7', 'Tủ đông'], ['Chủ nhật', 'Tủ đông']]);
   vd(SHEETS.NV, [['QL01', 'Quản lý bán hàng', 'Quản lý', '', '', '', '', '', '', '', 'Đang làm', ''], ['KT01', 'Kế toán', 'Kế toán', '', '', '', '', '', '', '', 'Đang làm', '']]);
   if (sh_(SHEETS.VIEC).getLastRow() < 2) napViecMau_();
@@ -1226,7 +1354,7 @@ function seedDemo_() {
   NV.forEach(r => datPin_(r[0], PIN[r[0]], r[0] === 'BH006'));
   rows_(SHEETS.TK).forEach(r => { if (r['Mã'] !== 'BH006') set_(SHEETS.TK, r._r, { 'Xác nhận thông tin': addD_(t, -20) + ' 08:00' }); });
   // lịch ca: từ đầu tháng trước đến hết tuần này
-  const CA = { A: ['06:00', '11:30'], B: ['12:00', '17:00'], BC: ['12:00', '20:00'], C: ['16:00', '20:00'] };
+  const CA = { A: ['06:00', '12:00'], B: ['12:00', '17:30'], BC: ['12:00', '20:00'], C: ['16:00', '20:00'] };
   const DS = { DVN: ['BH001', 'BH002', 'BH003'], TC: ['BH004', 'BH005', 'BH006'] };
   const dau = (() => { const x = new Date(t + 'T12:00:00+07:00'); x.setMonth(x.getMonth() - 1); return Utilities.formatDate(x, TZ, 'yyyy-MM') + '-01' })();
   const cuoi = addD_(mon_(t), 6); let rnd = 7; const R = n => { rnd = (rnd * 9301 + 49297) % 233280; return Math.floor(rnd / 233280 * n) };
@@ -1266,6 +1394,7 @@ function seedDemo_() {
   // hồ sơ chờ kế toán
   add_(SHEETS.HS, { 'Mã': 'HS1', 'Mã NV': 'BH005', 'Mục': 'Số tài khoản', 'Nội dung': 'Em đổi sang tài khoản Techcombank 1903 5566 7788', 'Lúc': addD_(t, -1) + ' 09:00', 'Trạng thái': '' });
   setCfg_('SO_TAY_PDF', '[]');
+  setCfg_('LIXI_THU', 'x'); setCfg_('LIXI_BAT', 'x'); setCfg_('LIXI_CFG', JSON.stringify({ kieu: 'ngaunhien', muc: [{ v: 50000, n: 2 }, { v: 20000, n: 5 }, { v: 10000, n: 10 }], deu: 0, toiThieu: 10000 }));
 }
 
 window.__srv={doPost:doPost,caiDatLanDau:caiDatLanDau,seed:seedDemo_};
