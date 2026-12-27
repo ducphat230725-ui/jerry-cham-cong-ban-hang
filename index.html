@@ -1182,6 +1182,17 @@ textarea,select,[contenteditable]{font-size:14px!important}
 .pop10 .ro10 small{font-size:11.5px!important}
 .pop10 .f,.pop10 .tk10>b,.pop10 .tm10{font-size:12.5px!important}
 .pop10 .tk10>b{font-size:13.5px!important}
+.pw11{white-space:nowrap}.pw11 .pwt{display:inline!important;margin-left:3px}
+.stp .g>b{font-weight:600!important;letter-spacing:.1px}
+.sheet.full #sb{padding:0 14px 22px;overflow-y:auto;overflow-x:hidden}
+.vm9 th.t,.vm9 td.t{white-space:normal!important;word-break:normal;overflow-wrap:anywhere}
+.ghim11{background:none!important;border:0!important}
+.b2 svg{vertical-align:-4px;margin-right:2px}
+.go11 .zl+.hint,.go11 .zl .hint{display:none}
+.zlf input{height:38px;font-size:14px!important;padding:0 14px!important}
+.vm9{width:auto!important;min-width:0!important;table-layout:auto}
+.vm9 th.t,.vm9 td.t{width:210px!important;min-width:210px!important;max-width:210px!important;line-height:1.4}
+.vm9 tr.gr td[colspan]{white-space:normal}
 
 #luuSt{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:60;font:600 12px 'Be Vietnam Pro',sans-serif;color:#1F6B3F;background:#E8F4EC;border:1px solid #BFE0CB;border-radius:999px;padding:5px 12px;max-width:92%;text-align:center}#luuSt:empty{display:none}#luuSt.bad{color:#A3231A;background:#FDE8E6;border-color:#F3B9B2;border-radius:12px}#luuSt button{border:0;background:#A3231A;color:#fff;border-radius:999px;padding:2px 10px;margin-left:6px;font-weight:700}
 .lgn{display:flex;flex-wrap:wrap;gap:6px}.lgn button{border:1.5px solid #E2D3BF;background:#FFFBF5;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;color:#5C3A22}.lgn button.on{background:#3E2216;border-color:#3E2216;color:#FBF3E8}
@@ -2154,7 +2165,7 @@ function vmSheet(id){const t=id==='new'?{id:'CV'+String(S.q.tasks.length+1).padS
  '<div class="vmrow"><span>Ca</span><div class="sqs">'+['A','B','C'].map(x=>'<button class="'+(e.ca.includes(x)?'on':'')+'" data-vmc="'+x+'" style="'+(e.ca.includes(x)?'background:'+caCol(x)[0]+';color:'+caCol(x)[1]+';border-color:'+caCol(x)[0]:'')+'">'+x+'</button>').join('')+'</div></div>'+
  '<div class="vmrow"><span>Ngày</span><div class="dw7 s">'+[1,2,3,4,5,6,0].map(d=>'<button class="'+(e.dow.includes(d)?'on':'')+'" data-vmdw="'+d+'">'+DOW[d]+'</button>').join('')+'</div></div>'+
  '<div class="vmrow"><span>Cần ảnh</span><label class="sw"><input type="checkbox" id="vmanh" '+(e.anh?'checked':'')+'><i></i></label>'+(e.anh?'<div class="stp2"><button data-vmn="-1" aria-label="Bớt">−</button><b>'+e.nanh+'</b><button data-vmn="1" aria-label="Thêm">+</button><small>ảnh tối đa</small></div>':'')+'</div>'+
- (e.anh?'<div class="vmrow" style="align-items:flex-start"><span>Ảnh mẫu</span><div class="mau1">'+(e.maus||(e.mau?[e.mau]:[])).map((u,i)=>'<span class="shot"><img alt="Ảnh mẫu '+(i+1)+'" src="'+u+'"><button class="del" data-vmdel="'+i+'" aria-label="Xóa ảnh mẫu '+(i+1)+'">✕</button></span>').join('')+'<label class="b2">📷 Chụp<input type="file" accept="image/*" capture="environment" id="vmIn" hidden></label><label class="b2">🖼 Tải ảnh<input type="file" accept="image/*" id="vmIn2" hidden></label><small class="mute">1–3 ảnh · AI so ảnh nhân viên với các ảnh này</small></div></div>':'')+
+ (e.anh?'<div class="vmrow" style="align-items:flex-start"><span>Ảnh mẫu</span><div class="mau1">'+(e.maus||(e.mau?[e.mau]:[])).map((u,i)=>'<span class="shot"><img alt="Ảnh mẫu '+(i+1)+'" src="'+u+'"><button class="del" data-vmdel="'+i+'" aria-label="Xóa ảnh mẫu '+(i+1)+'">✕</button></span>').join('')+'<label class="b2">📷 Chụp<input type="file" accept="image/*" capture="environment" id="vmIn" hidden></label><label class="b2">'+IMGIC+' Thư viện<input type="file" accept="image/*" id="vmIn2" hidden></label><small class="mute">1–3 ảnh · AI so ảnh nhân viên với các ảnh này</small></div></div>':'')+
  '</div><button class="btn p w mt" data-x="vmsave">Lưu việc</button>'}
 function vmSheet2(){return vmSheet(S.q.edit.isNew?'new':S.q.edit.id)}
 /* ---------- Tin nhắn quản lý (theo mẫu Ship) ---------- */
@@ -2484,7 +2495,7 @@ function kViec(){const nw=NW();let h='<div class="wrap qb kv"><div class="dlp">�
  const HS=S.kreq.filter(f);h+=kGrp('hs','Hồ sơ và số tài khoản','Nhân viên gửi sửa thông tin cá nhân',HS.length?HS.map(r=>'<div class="kr"><span class="av s">'+E(first(r.id)[0])+'</span><span class="g"><b>'+E(P(r.id).name)+' · '+r.k+'</b><small>'+E(r.t)+' · '+r.at+'</small></span>'+(r.st?'<span class="kq2" style="background:#E3F1E8;border-color:#BFE0CB;color:#1F6B3F">✓ '+r.st+'</span>':'<button class="b2" data-kreq="'+S.kreq.indexOf(r)+'|Đã hỏi lại">Hỏi lại</button><button class="b2 p" data-kreq="'+S.kreq.indexOf(r)+'|Đã cập nhật">Cập nhật</button>')+'</div>').join(''):'<p class="hint">Không có.</p>',S.kreq.filter(r=>!r.st).length);
  h+=kGrp('ms','Xin mở lại sổ','Quản lý xin sửa thưởng phạt sau khi đã khóa',S.L.reopen?'<div class="kr"><span class="g"><b>Quản lý bán hàng xin mở lại sổ tháng 12</b><small>Để sửa thưởng phạt đã gửi</small></span><button class="b2" data-x="kmsno">Giữ khóa</button><button class="b2 p" data-x="kmsok">Mở lại</button></div>':'<p class="hint">Không có yêu cầu.</p>',S.L.reopen?1:0);
  return h+'</div>'}
-function pwBody(){return '<div class="frow" style="margin:0 0 6px;justify-content:flex-start"><button class="b2" data-x="pwall">Cấp lại cho tất cả</button><button class="b2" data-x="themnv">+ Thêm nhân viên</button></div>'+C.staff.concat([{id:'QL01',name:'Quản lý BH · Lãnh đạo'}]).map(p=>{const w=S.pw[p.id]||{doi:true};return '<div class="kr"><span class="g"><b>'+E(p.name)+' · '+p.id+'</b><small>'+(w.tam?'Mật khẩu tạm: <b class="pwt">'+w.tam+'</b>':w.doi?'✓ Đã đổi mật khẩu riêng':'<span style="color:#8A4B10">Đang dùng mật khẩu tạm, chưa đổi</span>')+'</small></span>'+(w.tam?'<button class="b2" data-pwcp="'+p.id+'">Sao chép</button>':'<button class="b2" data-pw="'+p.id+'">Cấp lại</button>')+'</div>'}).join('')+'<p class="hint mt">Nhân viên đăng nhập bằng mật khẩu tạm thì app bắt đổi sang mật khẩu riêng 6 số (không cho 111111, 123456…).</p>'}
+function pwBody(){return '<div class="frow" style="margin:0 0 6px;justify-content:flex-start"><button class="b2" data-x="pwall">Cấp lại cho tất cả</button><button class="b2" data-x="themnv">+ Thêm nhân viên</button></div>'+C.staff.concat([{id:MG.id||'QL01',name:(MG.name||'Quản lý')+' · Quản lý'}]).map(p=>{const w=S.pw[p.id]||{doi:true};return '<div class="kr"><span class="g"><b>'+E(p.name)+' · '+p.id+'</b><small>'+(w.tam?'<span class="pw11">Mật khẩu tạm: <b class="pwt">'+w.tam+'</b></span>':w.doi?'✓ Đã đổi mật khẩu riêng':'<span style="color:#8A4B10">Đang dùng mật khẩu tạm, chưa đổi</span>')+'</small></span>'+(w.tam?'<button class="b2" data-pwcp="'+p.id+'">Sao chép</button>':'<button class="b2" data-pw="'+p.id+'">Cấp lại</button>')+'</div>'}).join('')+'<p class="hint mt">Nhân viên đăng nhập bằng mật khẩu tạm thì app bắt đổi sang mật khẩu riêng 6 số (không cho 111111, 123456…).</p>'}
 function kAcct(){return '<div class="card"><div class="prof"><span class="av">K</span><div><b style="font-size:15px">'+KT.name+'</b><div class="sm mute">'+KT.id+' · Kế toán</div></div></div></div><div class="card"><h3>'+ico('key',16)+' Mật khẩu nhân viên</h3>'+pwBody()+'</div><button class="btn w" data-x="toast" data-m="Mở màn đổi mật khẩu 6 số.">Đổi mật khẩu của tôi</button><button class="btn w mt" style="color:#B3261E" data-x="logout">Đăng xuất</button>'}
 function xnCard(r){const p=P(r.id);const chips=[r.thay?(r.thayOk?'<span class="tag ok">'+E(first(r.thay))+' đã đồng ý thay</span>':'<span class="tag warn">chờ '+E(first(r.thay))+' đồng ý</span>'):'<span class="tag do">chưa có người thay</span>',r.bu?'<span class="tag blue">xin làm bù '+r.bu.ca+' '+DOW[dow(r.bu.d)]+' '+dd(r.bu.d)+'</span>':'',r.bt>=3?'<span class="tag ok">báo trước '+r.bt+' ngày</span>':'<span class="tag warn">sát giờ</span>'].join(' ');
  return '<div class="xnk"><div class="kr" style="border:0;padding-bottom:4px"><span class="av s">'+E(first(r.id)[0])+'</span><span class="g"><b>'+E(p.name)+'</b><small>'+sq(r.ca,1)+' '+DOWL[dow(r.d)]+' '+dd(r.d)+' · '+C.sites[p.site]+'</small></span></div><div class="xch">'+chips+'</div><div class="ly">📝 '+E(r.ly)+'</div>'+(r.st?'<div class="frow" style="justify-content:flex-start">'+(r.st==='tc'?'<span class="kq2">Đã từ chối</span>':okTag('✓ '+r.kq))+'</div>':'<div class="frow"><button class="b2" data-chat="'+r.id+'" data-pre="[Ngày '+dd(r.d)+'] ">💬</button><button class="b2" data-xntc="'+S.kxn.indexOf(r)+'">Từ chối</button><button class="b2 p" data-xnd="'+S.kxn.indexOf(r)+'">Duyệt</button></div>')+'</div>'}
@@ -2578,7 +2589,7 @@ function csSheet(st) {
     '<div class="frow" style="justify-content:space-between"><span class="sm" id="csll">' + (c.lat ? c.lat.toFixed(6) + ', ' + c.lng.toFixed(6) : 'Chưa có vị trí') + '</span><button class="b2" data-x="csgps">📍 Lấy vị trí hiện tại</button></div>' +
     '<div class="sec">Bán kính cho phép chấm công</div><div class="chips">' + [50, 100, 150, 200].map(r => '<button class="chip' + (c.r === r ? ' on' : '') + '" data-csr="' + r + '">' + r + ' m</button>').join('') + '</div>' +
     '<div class="sec">3 vị trí chụp ảnh check-in / check-out</div><p class="hint">Nhân viên phải chụp đúng 1 trong 3 vị trí này. AI so ảnh với ảnh mẫu.</p>' +
-    c.vt.map((v, i) => '<div class="vtr"><span class="shot">' + (v.img ? '<img alt="Ảnh mẫu ' + E(v.n) + '" src="' + v.img + '">' : '<span class="nomau">Chưa có ảnh</span>') + '</span><span class="g"><input class="i vtn" data-vtn="' + i + '" value="' + E(v.n) + '" aria-label="Tên vị trí ' + (i + 1) + '"><span class="vtnut"><label class="b2">📷 Chụp<input type="file" accept="image/*" capture="environment" data-vtimg="' + i + '" hidden></label><label class="b2">🖼 Thư viện<input type="file" accept="image/*" data-vtimg="' + i + '" hidden></label></span></span></div>').join('') +
+    c.vt.map((v, i) => '<div class="vtr"><span class="shot">' + (v.img ? '<img alt="Ảnh mẫu ' + E(v.n) + '" src="' + v.img + '">' : '<span class="nomau">Chưa có ảnh</span>') + '</span><span class="g"><input class="i vtn" data-vtn="' + i + '" value="' + E(v.n) + '" aria-label="Tên vị trí ' + (i + 1) + '"><span class="vtnut"><label class="b2">📷 Chụp<input type="file" accept="image/*" capture="environment" data-vtimg="' + i + '" hidden></label><label class="b2">' + IMGIC + ' Thư viện<input type="file" accept="image/*" data-vtimg="' + i + '" hidden></label></span></span></div>').join('') +
     '<button class="btn p w mt" data-cssave="' + st + '">Lưu vị trí ' + E(C.sites[st]) + '</button>'
 }
 let LMAP = null;
@@ -2588,11 +2599,11 @@ function csMap() {
     const el = $('#csmap'); if (!el) return; el.innerHTML = ''; const ll = c.lat ? [c.lat, c.lng] : [21.0278, 105.8342];
     if (LMAP) { try { LMAP.remove() } catch (e) { } LMAP = null }
     LMAP = L.map(el, { zoomControl: true }).setView(ll, c.lat ? 18 : 13);
-    /* nguồn ô bản đồ: CARTO, lỗi nhiều thì đổi sang OpenStreetMap, vẫn lỗi thì báo */
-    let loi = 0, nguon = 0; const NG = [['https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd', attribution: '© OpenStreetMap · © CARTO' }], ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }]];
-    let lop = null; const dat = k => { if (lop) LMAP.removeLayer(lop); lop = L.tileLayer(NG[k][0], Object.assign({ updateWhenIdle: false, keepBuffer: 4, crossOrigin: true }, NG[k][1])).addTo(LMAP); lop.on('tileerror', () => { loi++; if (loi > 6 && nguon === 0) { nguon = 1; loi = 0; dat(1) } else if (loi > 6 && nguon === 1 && !el.querySelector('.csload')) el.insertAdjacentHTML('beforeend', '<div class="csload" style="position:absolute;inset:auto 8px 8px 8px;z-index:500">Bản đồ không tải được (mạng chặn hoặc chậm). Vẫn gắn được vị trí bằng nút "Lấy vị trí hiện tại" hoặc dán tọa độ / link Google Maps vào ô tìm.</div>') }) };
+    /* nguồn ô bản đồ: OpenStreetMap, lỗi nhiều thì đổi sang Esri, vẫn lỗi thì báo (CARTO nay đòi khóa nên bỏ) */
+    let loi = 0, nguon = 0; const NG = [['https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }], ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri · OpenStreetMap' }]];
+    let lop = null; const dat = k => { if (lop) LMAP.removeLayer(lop); lop = L.tileLayer(NG[k][0], Object.assign({ updateWhenIdle: false, keepBuffer: 4 }, NG[k][1])).addTo(LMAP); lop.on('tileerror', () => { loi++; if (loi > 6 && nguon === 0) { nguon = 1; loi = 0; dat(1) } else if (loi > 6 && nguon === 1 && !el.querySelector('.csload')) el.insertAdjacentHTML('beforeend', '<div class="csload" style="position:absolute;inset:auto 8px 8px 8px;z-index:500">Bản đồ không tải được (mạng chặn hoặc chậm). Vẫn gắn được vị trí bằng nút "Lấy vị trí hiện tại" hoặc dán tọa độ / link Google Maps vào ô tìm.</div>') }) };
     dat(0);
-    const mk = L.marker(ll, { draggable: true }).addTo(LMAP); const ci = L.circle(ll, { radius: c.r, color: '#C98D2E', fillOpacity: .12, weight: 1.5 }).addTo(LMAP);
+    const ghim = L.divIcon({ className: 'ghim11', html: '<svg viewBox="0 0 24 32" width="30" height="40"><path d="M12 0C5.4 0 0 5.3 0 11.9 0 20.8 12 32 12 32s12-11.2 12-20.1C24 5.3 18.6 0 12 0z" fill="#D33F2F"/><circle cx="12" cy="12" r="4.6" fill="#fff"/></svg>', iconSize: [30, 40], iconAnchor: [15, 40] }); const mk = L.marker(ll, { draggable: true, icon: ghim }).addTo(LMAP); const ci = L.circle(ll, { radius: c.r, color: '#C98D2E', fillOpacity: .12, weight: 1.5 }).addTo(LMAP);
     const set = p => { c.lat = +p.lat.toFixed(6); c.lng = +p.lng.toFixed(6); mk.setLatLng(p); ci.setLatLng(p); const t = $('#csll'); if (t) t.textContent = c.lat + ', ' + c.lng };
     mk.on('dragend', () => set(mk.getLatLng())); LMAP.on('click', e => set(e.latlng)); LMAP._jset = set; LMAP._jci = ci; [200, 500, 1000, 2000].forEach(t => setTimeout(() => { try { LMAP && LMAP.invalidateSize() } catch (e) { } }, t))
   })
@@ -5029,7 +5040,7 @@ window.API_READY = true;
     let vao = false; try { RT.d = kd; S.sel = null; nap(kd); S.role = kd.me.vai === 'nv' ? 'nv' : 'ql'; S.kt = kd.me.vai === 'kt'; S.tab = S.kt ? 'khom' : S.role === 'ql' ? 'qhom' : 'home'; S.upd = 'đang tải…'; render(true); vao = true } catch (e) { LS.del('kd') }
     if (vao) {
       for (let lan = 0; lan < 4; lan++) {
-        try { await napLai(false); if (S.role === 'nv') setTimeout(autoFx, 600); return } catch (e) {
+        try { await napLai(false); if (RT.d && RT.d.today !== kd.today) { S.sel = RT.d.today; S.wk = mon(S.sel); render(true) } if (S.role === 'nv') setTimeout(autoFx, 600); return } catch (e) {
           if (!LS.get('tk') || (e && e.code === 'DN-04')) { S.role = null; render(); setTimeout(() => toast('Phiên đăng nhập đã hết (mã DN-04). Đăng nhập lại một lần là được 30 ngày.'), 300); return }
           await new Promise(r => setTimeout(r, 1500 * (lan + 1)))
         }
@@ -5078,5 +5089,32 @@ function dayX() {
   return '<div class="cv"><div class="ct"><b>' + DOWL[dow(day)] + ' ' + dd(day) + ' · Trao đổi theo ngày</b></div><div class="bub">' + it.join('') + '</div>' + (S.role === 'nv' ? '<div class="reply"><input id="dxIn" placeholder="Hỏi lại về ngày này…" aria-label="Trả lời"><button class="btn p s" data-x="dxsend" data-d="' + day + '">Gửi</button></div>' : '') + '</div>'
 }
 window.__H.push(e => { const b = e.target.closest('[data-x="dxsend"]'); if (!b) return; const v = val('#dxIn'); if (!v) return false; luu('guiTin', { t: '[Ngày ' + dd(b.dataset.d) + '] ' + v, to: 'QL' }, 'Đã gửi quản lý').then(() => { $('#dxIn').value = '' }).catch(() => { }); return false });
+
+/* ===== số trên chuông: chỉ đếm tin chưa đọc thật; mở hội thoại thì đánh dấu đã đọc ===== */
+function chuaDoc11() {
+  const d = RT.d; if (!d || !d.tin || !d.me) return []; const me = d.me.id, v = d.me.vai;
+  return d.tin.filter(t => t.from !== me && !(t.read || []).includes(me) && (String(t.to).split(',').includes(me) || (t.to === 'all' && v === 'nv') || (t.to === 'QL' && v === 'ql')));
+}
+function badge11() {
+  const n = chuaDoc11().length;
+  document.querySelectorAll('[data-x="qtin"],[data-x="tin"],[data-x="ktin"]').forEach(b => { if (!b.closest('header')) return; let d = b.querySelector('.dot'); if (!n) { if (d) d.remove(); b.setAttribute('aria-label', 'Tin nhắn'); return } if (!d) { d = document.createElement('span'); d.className = 'dot'; b.appendChild(d) } d.textContent = n > 9 ? '9+' : n; b.setAttribute('aria-label', 'Tin nhắn, ' + n + ' tin chưa đọc') });
+}
+let docCho11 = [], docHen11 = 0;
+function danhDoc11(id) {
+  const d = RT.d; if (!d || !d.me) return; const me = d.me.id;
+  const L = chuaDoc11().filter(t => id === 'bp' ? t.to === 'all' : t.from === id); if (!L.length) return;
+  L.forEach(t => { t.read = (t.read || []).concat([me]); docCho11.push(t.k) });
+  clearTimeout(docHen11); docHen11 = setTimeout(() => { const ks = docCho11.splice(0); if (ks.length) api('docTin', { ks }).catch(() => { }) ; badge11() }, 400);
+}
+(function () { const r0 = HT_MSGS; window.HT_MSGS = HT_MSGS = function (id) { try { danhDoc11(id) } catch (e) { } return r0.apply(this, arguments) } })();
+(function () { const r0 = window.render; window.render = function () { const k = r0.apply(this, arguments); try { badge11() } catch (e) { } return k } })();
+/* ===== bàn phím mở trong ô nhắn tin: khung chat vừa màn hình còn lại, ô nhập nằm sát bàn phím ===== */
+(function () {
+  const vv = window.visualViewport; let o = null;
+  const vua = () => { if (!o || !vv) return; const zl = o.closest('.zl'); if (!zl) return; const zlb = zl.querySelector('.zlb'); const h = (zl.querySelector('.zlh') || { offsetHeight: 0 }).offsetHeight + (zl.querySelector('.zlf') || { offsetHeight: 0 }).offsetHeight; const sh = zl.closest('.sheet'); const tren = sh ? Math.max(0, sh.getBoundingClientRect().top - vv.offsetTop) : 0; const con = Math.max(120, Math.round(vv.height - tren - h - 14)); zlb.style.minHeight = '0'; zlb.style.height = zlb.style.maxHeight = con + 'px'; zlb.scrollTop = zlb.scrollHeight; zl.scrollIntoView({ block: 'start' }); window.scrollTo(0, window.scrollY); };
+  document.addEventListener('focusin', e => { if (!e.target.matches || !e.target.matches('.zlf input')) return; o = e.target; document.body.classList.add('go11'); setTimeout(vua, 80); setTimeout(vua, 350) });
+  document.addEventListener('focusout', e => { if (e.target !== o) return; setTimeout(() => { if (document.activeElement === o) return; const zl = o && o.closest('.zl'); const zlb = zl && zl.querySelector('.zlb'); if (zlb) { zlb.style.minHeight = zlb.style.height = zlb.style.maxHeight = '' } document.body.classList.remove('go11'); o = null }, 150) });
+  if (vv) vv.addEventListener('resize', () => setTimeout(vua, 30));
+})();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script></body></html>

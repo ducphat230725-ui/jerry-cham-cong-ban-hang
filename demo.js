@@ -1028,16 +1028,18 @@ function thuAI() {
  * CÀI ĐẶT LẦN ĐẦU + VIỆC TỰ ĐỘNG.
  * Chạy caiDatLanDau() một lần. Chạy lại cũng an toàn: chỉ thêm trang/cột còn thiếu, không xóa dữ liệu.
  */
+function daChayThat_() { return PropertiesService.getScriptProperties().getProperty('DA_CHAY_THAT') === '1'; }
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Jerry Bán hàng')
+  const that = daChayThat_();
+  const m = SpreadsheetApp.getUi().createMenu('Jerry Bán hàng')
     .addItem('Cài đặt lần đầu / bổ sung cột', 'caiDatLanDau')
     .addItem('Cấp mật khẩu tạm cho người chưa có', 'capMatKhauThieu')
     .addItem('Đổi mã nhân viên (sửa ở mọi trang)', 'doiMaNhanVien')
     .addItem('Nạp lại việc mẫu chuẩn (28 việc)', 'napLaiViecMau')
-    .addSeparator()
-    .addItem('Xóa dữ liệu chạy thử (trước khi dùng thật)', 'xoaDuLieuChayThu')
-    .addSeparator()
-    .addItem('Cài nút Tuyến ship', 'caiTuyenShip')
+    .addSeparator();
+  /* đã chốt chạy thật: nút xóa dữ liệu biến mất khỏi menu */
+  if (!that) m.addItem('Xóa dữ liệu chạy thử (trước khi dùng thật)', 'xoaDuLieuChayThu').addItem('Chốt chạy thật (bỏ hẳn nút xóa dữ liệu)', 'chotChayThat').addSeparator();
+  m.addItem('Cài nút Tuyến ship', 'caiTuyenShip')
     .addItem('Gỡ nút Tuyến ship', 'goTuyenShip')
     .addItem('Thử khóa AI', 'thuAI')
     .addItem('Chấm ảnh AI ngay', 'aiChamAnh')
@@ -1131,6 +1133,9 @@ function baoUI_(s) { try { SpreadsheetApp.getUi().alert(s); } catch (e) { Logger
 function xoaDuLieuChayThu() {
   let ui = null; try { ui = SpreadsheetApp.getUi(); } catch (e) { }
   if (!ui) { Logger.log('Hãy chạy từ menu Jerry Bán hàng trong Google Sheet để xác nhận.'); return; }
+  if (daChayThat_()) { ui.alert('App đã chốt chạy thật nên chức năng xóa dữ liệu đã bị khóa vĩnh viễn. Dữ liệu được giữ nguyên.'); return; }
+  /* tự khóa nếu đã có chấm công quá 14 ngày (phòng quên chốt chạy thật) */
+  const cc0 = ss_().getSheetByName('Chấm công'); if (cc0 && cc0.getLastRow() > 1) { const H0 = cc0.getRange(1, 1, 1, cc0.getLastColumn()).getValues()[0]; const ci = H0.indexOf('Ngày'); if (ci >= 0) { const ds = cc0.getRange(2, ci + 1, cc0.getLastRow() - 1, 1).getValues().map(r => new Date(r[0])).filter(d => !isNaN(d)); const cu = ds.length ? Math.min.apply(null, ds.map(d => d.getTime())) : 0; if (cu && Date.now() - cu > 14 * 864e5) { PropertiesService.getScriptProperties().setProperty('DA_CHAY_THAT', '1'); ui.alert('Đã có dữ liệu chấm công hơn 14 ngày, nên app coi như đang chạy thật và khóa vĩnh viễn chức năng xóa. Không xóa gì cả.'); onOpen(); return; } } }
   const r = ui.prompt('Xóa dữ liệu chạy thử', 'Thao tác này xóa toàn bộ chấm công, việc ca, bàn giao, lịch, tin nhắn, thưởng phạt, chốt tháng đã thử.\nGiữ nguyên nhân viên, cơ sở, ca, việc mẫu, mật khẩu.\n\nGõ chữ XOA (viết hoa) rồi bấm OK để xóa.', ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK || String(r.getResponseText()).trim() !== 'XOA') { ui.alert('Đã hủy, chưa xóa gì.'); return; }
   const XOA = ['Lịch ca', 'Đăng ký ca', 'Chấm công', 'Việc ca', 'Bàn giao', 'Duyệt', 'Xin nghỉ', 'Tin nhắn', 'Thưởng phạt', 'Chốt tháng', 'Hồ sơ yêu cầu', 'Log lỗi đăng nhập', 'Nhật ký'];
@@ -1141,6 +1146,18 @@ function xoaDuLieuChayThu() {
   const cd = ss.getSheetByName('Cài đặt'); if (cd) { const V = cd.getDataRange().getValues(); V.forEach((row, i) => { if (/^FILE_(CHAM_CONG|BANG_LUONG)_/.test(String(row[0]))) cd.getRange(i + 1, 2).clearContent(); }); }
   Object.keys(HDR).forEach(k => delete HDR[k]);
   ui.alert('Đã xóa dữ liệu chạy thử:\n' + kq.join('\n') + '\n\nMọi người cần đăng nhập lại. File báo cáo cũ vẫn nằm trong Drive, chị xóa tay nếu không cần. Tháng sau bấm "Tạo bảng" sẽ ra file mới.');
+}
+
+/**
+ * Menu: Chốt chạy thật. Sau khi chốt, chức năng xóa dữ liệu chạy thử bị khóa vĩnh viễn và biến mất khỏi menu.
+ */
+function chotChayThat() {
+  const ui = SpreadsheetApp.getUi(); if (daChayThat_()) { ui.alert('App đã chốt chạy thật từ trước.'); return; }
+  const r = ui.prompt('Chốt chạy thật', 'Sau khi chốt, nút "Xóa dữ liệu chạy thử" bị gỡ vĩnh viễn để không ai xóa nhầm dữ liệu thật.\nNếu còn muốn xóa dữ liệu thử thì bấm Hủy, xóa trước rồi mới chốt.\n\nGõ CHAY THAT để xác nhận:', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK || String(r.getResponseText()).trim().toUpperCase() !== 'CHAY THAT') { ui.alert('Đã hủy, chưa chốt.'); return; }
+  PropertiesService.getScriptProperties().setProperty('DA_CHAY_THAT', '1');
+  nk_('Chủ', 'Chốt chạy thật', 'Khóa vĩnh viễn chức năng xóa dữ liệu chạy thử');
+  onOpen(); ui.alert('Đã chốt chạy thật. Nút xóa dữ liệu đã được gỡ khỏi menu (tải lại trang Sheet để thấy menu mới).');
 }
 
 /* ===== Nút Tuyến ship: lưu link, khóa, API vào Thuộc tính tập lệnh (không ghi ra Sheet) ===== */
