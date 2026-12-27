@@ -83,22 +83,22 @@ window.JERRY_CFG = { api: 'DEMO', ls: 'jbhdemo_' };
   Folder.prototype.getFiles = () => ({ hasNext: () => false }); Folder.prototype.getFilesByName = () => ({ hasNext: () => false }); Folder.prototype.getParents = () => ({ hasNext: () => false }); Folder.prototype.setSharing = function () { return this };
   const root = new Folder('root');
   G.DriveApp = { createFolder: n => root.createFolder(n), getRootFolder: () => root, getFoldersByName: n => root.getFoldersByName(n), getFolderById: () => root.sub['Jerry Ban hang - Anh'] || root.createFolder('Jerry Ban hang - Anh'), getFileById: () => ({ moveTo() { }, getBlob: () => null, setSharing() { }, addEditor() { } }), Access: {}, Permission: {} };
-  G.ScriptApp = { getProjectTriggers: () => [], deleteTrigger() { }, newTrigger: () => { const o = { timeBased: () => o, everyMinutes: () => o, everyHours: () => o, atHour: () => o, nearMinute: () => o, everyDays: () => o, create: () => o }; return o } };
+  G.ScriptApp = { getProjectTriggers: () => [], deleteTrigger() { }, newTrigger: () => { const o = { timeBased: () => o, forSpreadsheet: () => o, onEdit: () => o, everyMinutes: () => o, everyHours: () => o, atHour: () => o, nearMinute: () => o, everyDays: () => o, create: () => o }; return o } };
   G.UrlFetchApp = { fetch: () => ({ getContentText: () => '{}', getResponseCode: () => 200 }) };
   G.Session = { getScriptTimeZone: () => 'Asia/Ho_Chi_Minh', getActiveUser: () => ({ getEmail: () => 'demo@jerry' }) };
   /* lưu / nạp kho dữ liệu demo */
-  const KEY = 'jbhdemo_db';
+  const KEY = 'jbhdemo_db', VER = '1.8'; /* đổi VER khi đổi dữ liệu mẫu: máy đang giữ dữ liệu demo cũ sẽ tự nạp lại từ đầu */
   function luuKho() {
     const books = {}; Object.keys(BOOKS).forEach(id => { const b = BOOKS[id]; books[id] = { n: b.name, o: b.ord, s: {} }; b.getSheets().forEach(s => books[id].s[s.name] = s.d) });
     const tk = {}; Object.keys(PROPS).forEach(k => tk[k] = PROPS[k]);
     let anh = Object.assign({}, IMG);
     for (let lan = 0; lan < 30; lan++) {
-      try { localStorage.setItem(KEY, JSON.stringify({ v: 1, books, props: tk, img: anh })); return } catch (e) { const ks = Object.keys(anh); if (!ks.length) return; ks.slice(0, Math.ceil(ks.length / 3)).forEach(k => { anh[k] = DEMO_ANH; IMG[k] = DEMO_ANH }) }
+      try { localStorage.setItem(KEY, JSON.stringify({ v: VER, books, props: tk, img: anh })); return } catch (e) { const ks = Object.keys(anh); if (!ks.length) return; ks.slice(0, Math.ceil(ks.length / 3)).forEach(k => { anh[k] = DEMO_ANH; IMG[k] = DEMO_ANH }) }
     }
   }
   function napKho() {
     let o = null; try { o = JSON.parse(localStorage.getItem(KEY)) } catch (e) { }
-    if (!o || !o.books || !o.books.main) return false;
+    if (!o || !o.books || !o.books.main || o.v !== VER) { try { Object.keys(localStorage).filter(k => k.indexOf('jbhdemo_') === 0).forEach(k => localStorage.removeItem(k)) } catch (e) { } return false }
     BOOKS = {}; Object.keys(o.books).forEach(id => { const x = o.books[id]; const b = new Book(x.n, id); (x.o || Object.keys(x.s)).forEach(n => { const s = b.insertSheet(n); s.d = x.s[n] || [] }); BOOKS[id] = b }); MAIN = BOOKS.main; PROPS = o.props || {}; IMG = o.img || {}; return true
   }
   const DEMO_ANH = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><rect width="120" height="90" fill="#E8D9C5"/><text x="60" y="50" font-size="11" text-anchor="middle" fill="#7A6250" font-family="sans-serif">Ảnh demo</text></svg>');
@@ -195,7 +195,7 @@ function doPost(e) {
       if (!u) return json_({ ok: false, code: 'DN-04', err: LOI['DN-04'] });
     }
     const lock = LockService.getScriptLock();
-    const ghi = !['khoiDong', 'ping', 'danhSach'].includes(o.a);
+    const ghi = !['khoiDong', 'ping', 'danhSach', 'veTuyenShip'].includes(o.a);
     if (ghi) lock.waitLock(20000);
     try { return json_(Object.assign({ ok: true }, f(o, u) || {})); }
     finally { if (ghi) lock.releaseLock(); }
@@ -214,7 +214,7 @@ const API = {
   dangKy: dangKy_, xinNghi: xinNghi_, dongYThay: dongYThay_, guiTin: guiTin_, docTin: docTin_, suaHoSo: suaHoSo_,
   duyet: duyet_, chotTP: chotTP_, guiKT: guiKT_, xinMoSo: xinMoSo_, luuViecMau: luuViecMau_, anhMau: anhMau_,
   luuCoSo: luuCoSo_, xinDoiMay: xinDoiMay_, duyetMay: duyetMay_, xepCa: xepCa_, chotLich: chotLich_, duyetXinNghi: duyetXinNghi_, xuLyHoSo: xuLyHoSo_, capMatKhau: capMatKhau_, moSo: moSo_,
-  chotThang: chotThang_, ldDuyet: ldDuyet_
+  chotThang: chotThang_, ldDuyet: ldDuyet_, veTuyenShip: veTuyenShip_
 };
 
 /* ===================== TIỆN ÍCH SHEET ===================== */
@@ -345,10 +345,107 @@ function capMatKhau_(o, u) {
   if (u.vai !== 'kt') return { ok: false, err: 'Chỉ kế toán cấp mật khẩu.' };
   const ids = o.tatCa ? rows_(SHEETS.NV).filter(r => r['Trạng thái'] !== 'Đã nghỉ').map(r => r['Mã']) : [o.id];
   const out = {}; ids.forEach(id => { const t = pinMoi_(id); datPin_(id, t, true); out[id] = t; });
-  nk_(u.id, 'Cấp mật khẩu', ids.join(',')); return { tam: out };
+  nk_(u.id, 'Cấp mật khẩu', ids.join(','));
+  /* cấp lại mật khẩu thì người đó cũng bị thoát khỏi Tuyến ship */
+  let tsLoi = '';
+  if (PropertiesService.getScriptProperties().getProperty('TUYEN_SHIP_API')) { const hong = ids.filter(id => !catTuyenShip_(id)); if (hong.length) tsLoi = 'Chưa cắt được Tuyến ship, vào Tuyến ship bấm Cắt giúp (' + hong.join(', ') + ').'; }
+  return { tam: out, tsLoi: tsLoi };
 }
 
 /* ===================== DỮ LIỆU KHỞI ĐỘNG ===================== */
+/* ===== Nút Tuyến ship – theo bản chung 27/12/2026 (vé n2 dùng một lần, mở trong 15 phút, phiên 12 giờ do Tuyến ship giữ) =====
+   Thuộc tính tập lệnh: TUYEN_SHIP_LINK (trang Tuyến ship), TUYEN_SHIP_KHOA (Khóa nối app chấm công, ≥ 32 ký tự),
+   TUYEN_SHIP_API (link /exec máy chủ Tuyến ship, dùng để cắt phiên khi nghỉ việc / cấp lại mật khẩu).
+   Vai: nhân viên 'ban'; quản lý, kế toán, lãnh đạo 'ql'. Mã trong vé: mã bắt đầu BH giữ nguyên, mã khác thêm 'BH_'.
+   Không lưu link, không ghi nhật ký. Cài bằng menu Jerry Bán hàng → Cài nút Tuyến ship. */
+const APP_TUYEN_SHIP = 'BH_';
+function maTuyenShip_(ma) { ma = String(ma || '').trim(); return /^BH/.test(ma) ? ma : APP_TUYEN_SHIP + ma; }
+function dangLam_(r) { const t = String(r && r['Trạng thái'] || '').trim(); return !!r && (t === '' || t === 'Đang làm'); }
+function linkTuyenShip_(u) {
+  const P = PropertiesService.getScriptProperties(), link = String(P.getProperty('TUYEN_SHIP_LINK') || '').trim(), khoa = String(P.getProperty('TUYEN_SHIP_KHOA') || '');
+  if (!link || khoa.length < 32 || !u) return '';
+  const r = rows_(SHEETS.NV).find(x => x['Mã'] === u.id); if (!dangLam_(r)) return '';
+  const vai = u.vai === 'nv' ? 'ban' : 'ql', ma = maTuyenShip_(u.id);
+  if (!/^(?:SH|BH)[A-Za-z0-9_-]{1,21}$/.test(ma)) return '';
+  const tenGoc = String(r['Tên Tuyến ship'] || r['Họ tên'] || '').trim().slice(0, 30);
+  const ten = tenGoc ? Utilities.base64EncodeWebSafe(tenGoc, Utilities.Charset.UTF_8) : '';
+  const han = Date.now() + 15 * 60 * 1000, nonce = Utilities.getUuid();
+  const noiDung = [vai, ma, han, nonce, ten].join('.');
+  const ky = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature('noi2.' + noiDung, khoa));
+  return link.replace(/#.*$/, '') + '#v=n2-' + noiDung + '.' + ky;
+}
+function veTuyenShip_(o, u) { return { tuyenShip: linkTuyenShip_(u), luc: Date.now() }; }
+/* Báo Tuyến ship cắt mọi phiên của một người (nghỉ việc, cấp lại mật khẩu). Trả true nếu Tuyến ship đã nhận. */
+function catTuyenShip_(maNV) {
+  const P = PropertiesService.getScriptProperties(), api = String(P.getProperty('TUYEN_SHIP_API') || '').trim(), khoa = String(P.getProperty('TUYEN_SHIP_KHOA') || '');
+  if (!api || khoa.length < 32 || !maNV) return false;
+  const ma = maTuyenShip_(maNV), han = Date.now();
+  const ky = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature('chan.' + ma + '.' + han, khoa));
+  try {
+    const r = UrlFetchApp.fetch(api, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ viec: 'chan', ma: ma, han: han, ky: ky }), muteHttpExceptions: true, followRedirects: true });
+    const j = JSON.parse(r.getContentText() || '{}'); return !!j.ok;
+  } catch (e) { return false; }
+}
+/* Trình kích hoạt khi sửa Sheet: đổi ô Trạng thái ở trang Nhân viên khỏi "Đang làm" thì cắt Tuyến ship ngay */
+function khiSuaSheet(e) {
+  try {
+    const sh = e && e.range && e.range.getSheet(); if (!sh || sh.getName() !== SHEETS.NV) return;
+    const h = hdr_(SHEETS.NV), jTT = h.indexOf('Trạng thái') + 1, jMa = h.indexOf('Mã') + 1; if (!jTT || !jMa) return;
+    const c0 = e.range.getColumn(), c1 = c0 + e.range.getNumColumns() - 1; if (jTT < c0 || jTT > c1) return;
+    for (let i = 0; i < e.range.getNumRows(); i++) {
+      const row = e.range.getRow() + i; if (row < 2) continue;
+      const tt = String(sh.getRange(row, jTT).getValue() || '').trim(), ma = String(sh.getRange(row, jMa).getValue() || '').trim();
+      if (ma && tt && tt !== 'Đang làm') { if (catTuyenShip_(ma)) daCat_(ma, true); }
+    }
+  } catch (x) { }
+}
+function daCat_(ma, them) { const P = PropertiesService.getScriptProperties(); let d = {}; try { d = JSON.parse(P.getProperty('TS_DA_CAT') || '{}'); } catch (e) { } if (them) d[ma] = now_(); else delete d[ma]; P.setProperty('TS_DA_CAT', JSON.stringify(d)); return d; }
+/* Quét mỗi giờ để không sót: ai không còn "Đang làm" mà chưa cắt thì cắt; ai quay lại làm thì bỏ khỏi danh sách đã cắt */
+function quetTuyenShip() {
+  if (!PropertiesService.getScriptProperties().getProperty('TUYEN_SHIP_API')) return;
+  let d = {}; try { d = JSON.parse(PropertiesService.getScriptProperties().getProperty('TS_DA_CAT') || '{}'); } catch (e) { }
+  rows_(SHEETS.NV).forEach(r => { const ma = String(r['Mã'] || ''); if (!ma) return; if (!dangLam_(r)) { if (!d[ma] && catTuyenShip_(ma)) d = daCat_(ma, true); } else if (d[ma]) d = daCat_(ma, false); });
+}
+
+/* ===== Lịch Ship (chỉ xem): đọc file hệ thống của app Jerry Ship ===== */
+// Cài đặt → LINK_SHIP = link Google Sheet "Jerry Ship · Dữ liệu". Tài khoản chạy app Bán hàng phải mở được file đó.
+// Đọc trang "Lịch ca" (mỗi dòng 1 tuần, JSON: xep {Mã NV: [7 ô T2..CN, vd "AB"]}, chot = lúc chốt),
+// áp các xin nghỉ đã duyệt ở "Lịch ca - Yêu cầu" (người thay, làm bù), tên lấy ở "Nhân sự".
+function lichShip_(tu, den) {
+  const link = String(cfg_('LINK_SHIP', '') || ''); const m = link.match(/\/d\/([a-zA-Z0-9_-]{20,})/) || link.match(/^([a-zA-Z0-9_-]{20,})$/);
+  if (!m) return { loi: 'Chưa dán link file Ship (Cài đặt → LINK_SHIP).', ds: [] };
+  const C = CacheService.getScriptCache(), ck = 'ship_' + tu + '_' + den, c0 = C.get(ck); if (c0) return JSON.parse(c0);
+  let out;
+  try {
+    const ss = SpreadsheetApp.openById(m[1]);
+    const doc = (ten) => { const sh = ss.getSheetByName(ten); if (!sh || sh.getLastRow() < 2) return []; const v = sh.getDataRange().getValues(); const h = v[0].map(String); return v.slice(1).map(r => { const o = {}; h.forEach((k, i) => o[k] = r[i]); return o; }); };
+    const ymd = x => x instanceof Date ? Utilities.formatDate(x, TZ, 'yyyy-MM-dd') : String(x || '').slice(0, 10);
+    const ten = {}, hoten = {}; doc('Nhân sự').forEach(r => { if (r['Mã NV']) hoten[r['Mã NV']] = String(r['Họ tên'] || '').trim().split(/\s+/); });
+    const dem = {}; Object.values(hoten).forEach(w => { const k = w[w.length - 1]; dem[k] = (dem[k] || 0) + 1; });
+    Object.keys(hoten).forEach(ma => { const w = hoten[ma]; ten[ma] = !w[0] ? ma : dem[w[w.length - 1]] > 1 ? w.slice(-2).join(' ') : w[w.length - 1]; }); /* trùng tên thì lấy 2 chữ cuối */
+    const ca = []; doc('Quy định').forEach(r => { const v = Object.keys(r).map(k => String(r[k])); if (v[0] === 'Ca' && /^Ca [A-Z]+$/.test(v[1]) && /\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}/.test(v[2])) { const g = v[2].split('-').map(x => x.trim()); ca.push([v[1].slice(3), g[0], g[1]]); } });
+    if (!ca.length) ca.push(['A', '07:00', '11:00'], ['B', '11:00', '15:00'], ['C', '15:00', '19:00']);
+    const set = {}, chua = [];
+    doc('Lịch ca').forEach(r => {
+      const tuan = ymd(r['Tuần']); if (!tuan || addD_(tuan, 6) < tu || tuan > den) return;
+      let d; try { d = JSON.parse(r['Dữ liệu (JSON)'] || '{}'); } catch (e) { return; }
+      if (!d.chot || !d.xep) { chua.push(tuan); return; }
+      Object.keys(d.xep).forEach(ma => (d.xep[ma] || []).forEach((o, i) => String(o || '').split('').forEach(k => { if (/[A-Z]/.test(k)) set[addD_(tuan, i) + '|' + k + '|' + ma] = 1; })));
+    });
+    doc('Lịch ca - Yêu cầu').forEach(r => {
+      if (String(r['Trạng thái']) !== 'ok') return; let d; try { d = JSON.parse(r['Dữ liệu (JSON)'] || '{}'); } catch (e) { return; }
+      if (d.loai !== 'nghi' || !d.ngay || !d.ca) return;
+      delete set[d.ngay + '|' + d.ca + '|' + d.ma];
+      const thay = d.qlThay || d.thay; if (thay) set[d.ngay + '|' + d.ca + '|' + thay] = 1;
+      if (d.bu && d.bu.ngay && d.bu.ca) set[d.bu.ngay + '|' + d.bu.ca + '|' + d.ma] = 1;
+    });
+    const ds = Object.keys(set).map(k => k.split('|')).filter(x => x[0] >= tu && x[0] <= den).map(x => [x[0], x[1], ten[x[2]] || x[2]]).sort();
+    out = { ca, ds, chua, loi: '' };
+  } catch (e) { out = { loi: 'Không mở được file Ship: ' + e.message, ds: [] }; }
+  try { C.put(ck, JSON.stringify(out), 600); } catch (e) { }
+  return out;
+}
+
 function khoiDong_(o, u) {
   const t = today_(); const d0 = addD_(t.slice(0, 8) + '01', -45 > 0 ? 0 : 0); // đầu tháng này
   const tu = (() => { const x = new Date(t + 'T12:00:00+07:00'); x.setMonth(x.getMonth() - (u.vai === 'nv' ? 1 : 2)); return Utilities.formatDate(x, TZ, 'yyyy-MM') + '-01'; })();
@@ -382,6 +479,9 @@ function khoiDong_(o, u) {
   const TKme = rows_(SHEETS.TK).find(r => r['Mã'] === u.id) || {};
   const out = { now: now_(), today: t, dev: { id: str_(TKme['Thiết bị']), name: str_(TKme['Tên thiết bị']), at: dmy_(TKme['Ngày đăng ký máy']), cho: str_(TKme['Tên máy chờ']) }, me: me ? { id: me['Mã'], name: me['Họ tên'], vai: vai_(me['Vai trò']), site: me['Cơ sở'], sdt: str_(me['SĐT']), dob: dmy_(me['Ngày sinh']), start: dmy_(me['Ngày vào làm']), bank: str_(me['Ngân hàng']) + ' ' + str_(me['Số tài khoản']), nh: str_(me['Ngân hàng']), stk: str_(me['Số tài khoản']), chu: str_(me['Chủ tài khoản']), sinh: str_(me['Ngày sinh']).slice(0, 10), ttOk: !!((rows_(SHEETS.TK).find(x => x['Mã'] === u.id) || {})['Xác nhận thông tin']), xep: String(me['Xếp ca']).toLowerCase() === 'x' } : null,
     staff, sites, siteFull, geo, vitri, xepId: (NV.find(r => String(r['Xếp ca']).toLowerCase() === 'x') || {})['Mã'] || '', shifts, tasks, vsDow, sch, att, vc, bg, tin, dk, xn, chot: chotState_(),
+    shipLich: lichShip_(mon_(addD_(t, -14)), addD_(mon_(t), 13)),
+    /* Tuyến ship: nhân viên 'ban' (xem, xếp tuyến, duyệt đơn shipper xin); quản lý, kế toán, lãnh đạo 'ql'. Vé 15 phút, app tự lấy vé mới */
+    tuyenShip: linkTuyenShip_(u),
     cfg: { traLuong: +cfg_('NGAY_TRA_LUONG', 10), hanQL: +cfg_('HAN_QUAN_LY', 6), hanKT: +cfg_('HAN_KE_TOAN', 8), sotay: soTay_() } };
   if (u.vai !== 'nv') {
     out.duyet = rows_(SHEETS.DUYET).filter(r => r['Ngày'] >= tu).map(r => ({ loai: r['Loại'], k: r['Mã dòng'], st: r['Quyết định'], v: +r['Giá trị'] || 0, note: r['Ghi chú'], by: r['Người duyệt'], at: r['Lúc'] }));
@@ -915,6 +1015,8 @@ function onOpen() {
     .addSeparator()
     .addItem('Xóa dữ liệu chạy thử (trước khi dùng thật)', 'xoaDuLieuChayThu')
     .addSeparator()
+    .addItem('Cài nút Tuyến ship', 'caiTuyenShip')
+    .addItem('Gỡ nút Tuyến ship', 'goTuyenShip')
     .addItem('Thử khóa AI', 'thuAI')
     .addItem('Chấm ảnh AI ngay', 'aiChamAnh')
     .addToUi();
@@ -940,6 +1042,9 @@ function caiDatLanDau() {
   const vd = (n, rows) => { const s = sh_(n); if (s.getLastRow() < 2) s.getRange(2, 1, rows.length, rows[0].length).setValues(rows); };
   vd(SHEETS.CAIDAT, [['NGAY_TRA_LUONG', '10', 'Ngày trả lương bán hàng'], ['HAN_QUAN_LY', '6', 'Quản lý gửi thưởng phạt trước 12h ngày này'], ['HAN_KE_TOAN', '8', 'Kế toán gửi bảng lương trước 12h ngày này'],
     ['GEMINI_KEY', '', 'Khóa AI chấm ảnh (aistudio.google.com/apikey). Để trống = tắt AI'], ['AI_MODEL', 'gemini-2.5-flash', 'Tên mô hình AI'], ['THU_MUC_ANH', '', 'Tự tạo'], ['SO_TAY_PDF', '[]', 'Danh sách PDF sổ tay: [["Tên","link Drive"],…]'], ['GIU_ANH_NGAY', '45', 'Số ngày giữ ảnh']]);
+  // khóa cấu hình thêm sau (file đã có dữ liệu vẫn được bổ sung)
+  const themKhoa = (k, v, g) => { const s = sh_(SHEETS.CAIDAT); const ks = s.getLastRow() > 1 ? s.getRange(2, 1, s.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : []; if (ks.indexOf(k) < 0) s.appendRow([k, v, g]); };
+  themKhoa('LINK_SHIP', 'https://docs.google.com/spreadsheets/d/1oyOwZ3r50k6TD_VQ_nkuXpeoBoB2mw07ZEqVI0QOl4U/edit', 'Link file "Jerry Ship · Dữ liệu" để tab Lịch Ship lấy lịch thật (chỉ đọc trang Lịch ca, Lịch ca - Yêu cầu, Nhân sự, Quy định)');
   vd(SHEETS.COSO, [['DVN', 'ĐVN', 'Đặng Văn Ngữ', '', '', '100', 'Quầy thu ngân', '', 'Tủ bánh', '', 'Cửa ra vào', ''], ['TC', 'Trại Cá', 'Trại Cá', '', '', '100', 'Quầy thu ngân', '', 'Tủ mát', '', 'Kệ hộp', '']]);
   vd(SHEETS.CA, [['DVN', 'A', '06:00', '11:30'], ['DVN', 'B', '12:00', '17:00'], ['DVN', 'BC', '12:00', '20:00'], ['DVN', 'C', '16:00', '20:00'], ['TC', 'A', '06:00', '11:30'], ['TC', 'B', '12:00', '17:00'], ['TC', 'BC', '12:00', '20:00'], ['TC', 'C', '16:00', '20:00']]);
   vd(SHEETS.VS, [['Thứ 2', 'Lau cửa; giá xe bánh; tủ đông'], ['Thứ 3', 'Chà sân ngoài; phân loại hộp/nắp; tủ đông'], ['Thứ 4', 'Lau cửa; giá xe bánh; tủ đông'], ['Thứ 5', 'Cọ dép; tủ đông'], ['Thứ 6', 'Lau thùng hộp/nắp; fill hộp nắp; tủ đông'], ['Thứ 7', 'Tủ đông'], ['Chủ nhật', 'Tủ đông']]);
@@ -955,6 +1060,8 @@ function caiDatLanDau() {
   ScriptApp.newTrigger('aiChamAnh').timeBased().everyMinutes(10).create();
   ScriptApp.newTrigger('donDep45Ngay').timeBased().atHour(2).everyDays(1).create();
   ScriptApp.newTrigger('nhac20h').timeBased().atHour(20).everyDays(1).create();
+  ScriptApp.newTrigger('khiSuaSheet').forSpreadsheet(ss_()).onEdit().create();
+  ScriptApp.newTrigger('quetTuyenShip').timeBased().everyHours(1).create();
   thuMuc_('Cham cong');
   baoUI_('Đã cài xong. Tiếp theo: điền trang "Nhân viên", "Cơ sở" (tọa độ GPS), rồi chọn menu Jerry Bán hàng → Cấp mật khẩu tạm.');
 }
@@ -1010,6 +1117,28 @@ function xoaDuLieuChayThu() {
   const cd = ss.getSheetByName('Cài đặt'); if (cd) { const V = cd.getDataRange().getValues(); V.forEach((row, i) => { if (/^FILE_(CHAM_CONG|BANG_LUONG)_/.test(String(row[0]))) cd.getRange(i + 1, 2).clearContent(); }); }
   Object.keys(HDR).forEach(k => delete HDR[k]);
   ui.alert('Đã xóa dữ liệu chạy thử:\n' + kq.join('\n') + '\n\nMọi người cần đăng nhập lại. File báo cáo cũ vẫn nằm trong Drive, chị xóa tay nếu không cần. Tháng sau bấm "Tạo bảng" sẽ ra file mới.');
+}
+
+/* ===== Nút Tuyến ship: lưu link, khóa, API vào Thuộc tính tập lệnh (không ghi ra Sheet) ===== */
+function caiTuyenShip() {
+  const ui = SpreadsheetApp.getUi(), P = PropertiesService.getScriptProperties();
+  const hoi = (b, cau, cu) => { const r = ui.prompt('Cài nút Tuyến ship (' + b + '/3)', cau + (cu ? '\nĐể trống = giữ giá trị đang có.' : ''), ui.ButtonSet.OK_CANCEL); return r.getSelectedButton() === ui.Button.OK ? r.getResponseText().trim() : null; };
+  const link = hoi(1, 'Dán TUYEN_SHIP_LINK: link trang Tuyến ship (giống app Ship).', P.getProperty('TUYEN_SHIP_LINK')); if (link === null) return;
+  const khoa = hoi(2, 'Dán TUYEN_SHIP_KHOA: file Tuyến ship → tab CÀI ĐẶT → dòng "Khóa nối app chấm công" (ít nhất 32 ký tự).', P.getProperty('TUYEN_SHIP_KHOA')); if (khoa === null) return;
+  const api = hoi(3, 'Dán TUYEN_SHIP_API: link /exec máy chủ Tuyến ship (giống app Ship), dùng để cắt phiên khi nhân viên nghỉ.', P.getProperty('TUYEN_SHIP_API')); if (api === null) return;
+  if (link && !/^https:\/\//.test(link)) { ui.alert('Link phải bắt đầu bằng https://'); return; }
+  if (khoa && khoa.length < 32) { ui.alert('Khóa quá ngắn, cần ít nhất 32 ký tự.'); return; }
+  if (api && !/^https:\/\/script\.google\.com\/.+\/exec/.test(api)) { ui.alert('API phải là link script.google.com …/exec'); return; }
+  if (link) P.setProperty('TUYEN_SHIP_LINK', link); if (khoa) P.setProperty('TUYEN_SHIP_KHOA', khoa); if (api) P.setProperty('TUYEN_SHIP_API', api);
+  // trình kích hoạt cắt phiên khi đổi Trạng thái, và quét mỗi giờ
+  const co = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction());
+  if (co.indexOf('khiSuaSheet') < 0) ScriptApp.newTrigger('khiSuaSheet').forSpreadsheet(ss_()).onEdit().create();
+  if (co.indexOf('quetTuyenShip') < 0) ScriptApp.newTrigger('quetTuyenShip').timeBased().everyHours(1).create();
+  ui.alert('Đã cài. Nhân viên mở lại app sẽ thấy nút Tuyến ship ở góc dưới bên phải Trang chủ (quản lý, kế toán: trang Hôm nay).');
+}
+function goTuyenShip() {
+  PropertiesService.getScriptProperties().deleteProperty('TUYEN_SHIP_LINK');
+  SpreadsheetApp.getUi().alert('Đã gỡ. Mở lại app là nút Tuyến ship ẩn. Khóa và API vẫn giữ, muốn bật lại chỉ cần cài lại link.');
 }
 
 /* ===== dữ liệu mẫu cho bản demo (chạy trong phạm vi máy chủ) ===== */
