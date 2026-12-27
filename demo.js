@@ -423,6 +423,9 @@ function lichShip_(tu, den) {
     const ten = {}, hoten = {}; doc('Nhân sự').forEach(r => { if (r['Mã NV']) hoten[r['Mã NV']] = String(r['Họ tên'] || '').trim().split(/\s+/); });
     const dem = {}; Object.values(hoten).forEach(w => { const k = w[w.length - 1]; dem[k] = (dem[k] || 0) + 1; });
     Object.keys(hoten).forEach(ma => { const w = hoten[ma]; ten[ma] = !w[0] ? ma : dem[w[w.length - 1]] > 1 ? w.slice(-2).join(' ') : w[w.length - 1]; }); /* trùng tên thì lấy 2 chữ cuối */
+    /* tên gọi ngắn: ưu tiên cột "Tên Tuyến ship" của Ship, rồi bảng TEN_SHIP_GOI ở trang Cài đặt (vd. Quang Huy=Huy lớn; Đình Huy=Huy bé) */
+    const goi = {}; String(cfg_('TEN_SHIP_GOI', 'Quang Huy=Huy lớn; Đình Huy=Huy bé')).split(/[;\n]+/).forEach(x => { const p = x.split('='); if (p.length === 2 && p[0].trim()) goi[p[0].trim().toLowerCase()] = p[1].trim(); });
+    doc('Nhân sự').forEach(r => { const ma = r['Mã NV']; if (!ma) return; const tts = String(r['Tên Tuyến ship'] || '').trim(); if (tts) { ten[ma] = tts; return; } const ht = String(r['Họ tên'] || '').trim().toLowerCase(); const k = Object.keys(goi).find(g => ht === g || ht.endsWith(' ' + g)); if (k) ten[ma] = goi[k]; });
     const ca = []; doc('Quy định').forEach(r => { const v = Object.keys(r).map(k => String(r[k])); if (v[0] === 'Ca' && /^Ca [A-Z]+$/.test(v[1]) && /\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}/.test(v[2])) { const g = v[2].split('-').map(x => x.trim()); ca.push([v[1].slice(3), g[0], g[1]]); } });
     if (!ca.length) ca.push(['A', '07:00', '11:00'], ['B', '11:00', '15:00'], ['C', '15:00', '19:00']);
     const set = {}, chua = [];
@@ -638,9 +641,18 @@ function suaHoSo_(o, u) { add_(SHEETS.HS, { 'Mã': uid_('HS'), 'Mã NV': u.id, '
 function capNhatTT_(o, u) {
   const r = rows_(SHEETS.NV).find(x => x['Mã'] === u.id); if (!r) return { ok: false, err: 'Không thấy hồ sơ.' };
   const v = {}; if (o.ten) v['Họ tên'] = String(o.ten).trim(); if (o.sinh) v['Ngày sinh'] = o.sinh; if (o.sdt) v['SĐT'] = "'" + String(o.sdt).replace(/[^\d+]/g, '');
+  /* tài khoản nhận lương (lần đăng nhập đầu): ô đang trống thì lưu luôn; đã có mà khác thì gửi kế toán duyệt */
+  let guiKT = false;
+  if (o.nh === 'Tiền mặt') { v['Ngân hàng'] = 'Tiền mặt'; v['Số tài khoản'] = ''; }
+  else if (o.stk !== undefined && String(o.stk || '').replace(/\s/g, '')) {
+    const nh = String(o.nh || '').trim(), stk = String(o.stk).replace(/\s/g, ''), chu = String(o.chu || '').trim().toUpperCase();
+    const cu = { nh: str_(r['Ngân hàng']), stk: str_(r['Số tài khoản']).replace(/\s/g, ''), chu: str_(r['Chủ tài khoản']) };
+    if (!cu.stk) { v['Ngân hàng'] = nh; v['Số tài khoản'] = "'" + stk; if (hdr_(SHEETS.NV).indexOf('Chủ tài khoản') >= 0) v['Chủ tài khoản'] = chu; }
+    else if (cu.stk !== stk || (nh && cu.nh !== nh)) { suaHoSo_({ muc: 'Tài khoản nhận lương', t: nh + ' · ' + stk + ' · ' + chu, dl: { bank: nh, stk: stk, chu: chu } }, u); guiKT = true; }
+  }
   set_(SHEETS.NV, r._r, v); nk_(u.id, 'Tự cập nhật thông tin', JSON.stringify(v));
   if (o.xn) { const tk = rows_(SHEETS.TK).find(x => x['Mã'] === u.id); if (tk) set_(SHEETS.TK, tk._r, { 'Xác nhận thông tin': now_() }); }
-  return {};
+  return { guiKT: guiKT };
 }
 
 /* ===================== QUẢN LÝ ===================== */
@@ -955,51 +967,60 @@ function trangThaiFile_(m, t) {
  * Cần khóa API: vào https://aistudio.google.com/apikey → Create API key → dán vào trang "Cài đặt", dòng GEMINI_KEY.
  * Chạy tự động mỗi 10 phút (trình kích hoạt tạo trong caiDatLanDau). Không có khóa thì bỏ qua, app vẫn chạy bình thường.
  */
+/* Hết hạn mức AI trong ngày (mã 429) hoặc Google bận: ảnh giữ trạng thái 'chờ', lượt sau (10 phút) chấm tiếp, không bị bỏ sót */
+let HET_AI = false;
 function aiChamAnh() {
+  HET_AI = false;
   const key = cfg_('GEMINI_KEY', ''); if (!key) return;
-  const model = cfg_('AI_MODEL', 'gemini-2.5-flash');
+  const model = moHinhAI_();
   const VIEC = {}; rows_(SHEETS.VIEC).forEach(r => VIEC[r['Mã']] = r);
   aiViTri_(key, model);
   const L = rows_(SHEETS.VC).filter(r => r['AI trạng thái'] === 'chờ').slice(0, 8);
   L.forEach(r => {
+    if (HET_AI) return;
     try {
       const v = VIEC[r['Mã việc']] || {}; const mau = str_(v['Ảnh mẫu']).split(',').filter(Boolean).slice(0, 2); const anh = str_(r['Ảnh']).split(',').filter(Boolean).slice(0, 4);
       const parts = [{ text: 'Bạn là quản lý cửa hàng bánh, chấm ảnh công việc "' + (v['Tên việc'] || r['Mã việc']) + '" của nhân viên.' + (mau.length ? ' ' + mau.length + ' ảnh đầu là ẢNH MẪU (chuẩn sạch, đúng khu vực).' : ' Không có ảnh mẫu, chấm theo mức sạch sẽ, gọn gàng.') + ' Các ảnh sau là ẢNH NHÂN VIÊN chụp. Đánh giá: đúng khu vực không, sạch và gọn không, có giống ảnh mẫu không. Trả lời đúng JSON: {"diem":số 1-10,"dat":true/false,"nhan_xet":"một câu ngắn tiếng Việt"}. Đạt khi điểm từ 7.' }];
       mau.concat(anh).forEach(u => { const b = layAnh_(u); if (b) parts.push({ inline_data: { mime_type: b.getContentType() || 'image/jpeg', data: Utilities.base64Encode(b.getBytes()) } }); });
-      const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + key, {
-        method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+        method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
         payload: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } })
       });
+      if (res.getResponseCode() === 429 || res.getResponseCode() >= 500) throw { het: 1 };
       const j = JSON.parse(res.getContentText()); const txt = j.candidates && j.candidates[0].content.parts[0].text;
       const kq = JSON.parse(txt);
       set_(SHEETS.VC, r._r, { 'AI điểm': kq.diem, 'AI nhận xét': kq.nhan_xet, 'AI trạng thái': kq.dat ? 'đạt' : 'chưa đạt' });
-    } catch (e) { set_(SHEETS.VC, r._r, { 'AI trạng thái': 'lỗi' }); nk_('AI', 'Chấm ảnh lỗi', e); }
+    } catch (e) { if (e && e.het) { HET_AI = true; return; } set_(SHEETS.VC, r._r, { 'AI trạng thái': 'lỗi' }); nk_('AI', 'Chấm ảnh lỗi', e); }
   });
 }
 /** AI so ảnh check-in/out với ảnh mẫu của vị trí đã chọn. Không khớp thì ghi vào Cảnh báo. */
 function aiViTri_(key, model) {
   const CS = {}; rows_(SHEETS.COSO).forEach(r => CS[r['Mã']] = r);
   rows_(SHEETS.CC).filter(r => r['AI vị trí'] === 'chờ' || r['AI vị trí'] === 'chờ ra').slice(0, 6).forEach(r => {
+    if (HET_AI) return;
     try {
       const vao = r['AI vị trí'] === 'chờ'; const anh = vao ? r['Ảnh vào'] : r['Ảnh ra']; const cs = CS[r['Cơ sở']] || {}; const i = +r['Vị trí chụp'] || 1;
       const mau = [1, 2, 3].map(k => str_(cs['Ảnh vị trí ' + k])).filter(Boolean); if (!mau.length || !anh) { set_(SHEETS.CC, r._r, { 'AI vị trí': vao ? 'không có mẫu' : r['AI vị trí'] }); return; }
       const parts = [{ text: 'Các ảnh đầu là ẢNH MẪU 3 vị trí trong cửa hàng bánh (' + [1, 2, 3].map(k => k + ': ' + (cs['Vị trí ' + k] || '')).join(', ') + '). Ảnh cuối là ảnh nhân viên vừa chụp khi chấm công. Ảnh cuối có chụp đúng một trong các vị trí mẫu, trong cùng cửa hàng không? Trả lời đúng JSON: {"khop":true/false,"vi_tri":số 1-3 hoặc 0,"nhan_xet":"một câu ngắn"}' }];
       mau.concat([anh]).forEach(x => { const b = layAnh_(x); if (b) parts.push({ inline_data: { mime_type: b.getContentType() || 'image/jpeg', data: Utilities.base64Encode(b.getBytes()) } }); });
-      const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + key, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.1 } }) });
+      const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key }, payload: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.1 } }) });
+      if (res.getResponseCode() === 429 || res.getResponseCode() >= 500) throw { het: 1 };
       const kq = JSON.parse(JSON.parse(res.getContentText()).candidates[0].content.parts[0].text);
       const canh = kq.khop ? '' : (vao ? 'Ảnh vào' : 'Ảnh ra') + ' không khớp vị trí mẫu: ' + (kq.nhan_xet || '');
       set_(SHEETS.CC, r._r, { 'AI vị trí': kq.khop ? 'khớp' : 'không khớp', 'Cảnh báo': [r['Cảnh báo'], canh].filter(Boolean).join(' · ') });
-    } catch (e) { set_(SHEETS.CC, r._r, { 'AI vị trí': 'lỗi' }); nk_('AI', 'Vị trí lỗi', e); }
+    } catch (e) { if (e && e.het) { HET_AI = true; return; } set_(SHEETS.CC, r._r, { 'AI vị trí': 'lỗi' }); nk_('AI', 'Vị trí lỗi', e); }
   });
 }
 function layAnh_(u) {
   const m = String(u).match(/[?&]id=([^&]+)/) || String(u).match(/\/d\/([^/]+)/); if (!m) return null;
   try { return DriveApp.getFileById(m[1]).getBlob(); } catch (e) { return null; }
 }
+/** Mô hình AI: theo dòng AI_MODEL; để trống hoặc còn ghi bản cũ đã ngừng (gemini-2.5-flash) thì dùng gemini-3.5-flash-lite. */
+function moHinhAI_() { const m = String(cfg_('AI_MODEL', '') || '').trim(); return !m || /^gemini-(1\.|2\.0|2\.5-flash$)/.test(m) ? 'gemini-3.5-flash-lite' : m; }
 /** Chạy tay để thử khóa AI: kết quả ghi ở Nhật ký. */
 function thuAI() {
   const key = cfg_('GEMINI_KEY', ''); if (!key) { baoUI_('Chưa có GEMINI_KEY trong trang Cài đặt.'); return; }
-  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + cfg_('AI_MODEL', 'gemini-2.5-flash') + ':generateContent?key=' + key, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify({ contents: [{ parts: [{ text: 'Trả lời đúng một chữ: OK' }] }] }) });
+  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + moHinhAI_() + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key }, payload: JSON.stringify({ contents: [{ parts: [{ text: 'Trả lời đúng một chữ: OK' }] }] }) });
   baoUI_('Mã ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 300));
 }
 
@@ -1011,6 +1032,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('Jerry Bán hàng')
     .addItem('Cài đặt lần đầu / bổ sung cột', 'caiDatLanDau')
     .addItem('Cấp mật khẩu tạm cho người chưa có', 'capMatKhauThieu')
+    .addItem('Đổi mã nhân viên (sửa ở mọi trang)', 'doiMaNhanVien')
     .addItem('Nạp lại việc mẫu chuẩn (28 việc)', 'napLaiViecMau')
     .addSeparator()
     .addItem('Xóa dữ liệu chạy thử (trước khi dùng thật)', 'xoaDuLieuChayThu')
@@ -1041,9 +1063,10 @@ function caiDatLanDau() {
   // dữ liệu mẫu cho trang cấu hình (chỉ khi còn trống)
   const vd = (n, rows) => { const s = sh_(n); if (s.getLastRow() < 2) s.getRange(2, 1, rows.length, rows[0].length).setValues(rows); };
   vd(SHEETS.CAIDAT, [['NGAY_TRA_LUONG', '10', 'Ngày trả lương bán hàng'], ['HAN_QUAN_LY', '6', 'Quản lý gửi thưởng phạt trước 12h ngày này'], ['HAN_KE_TOAN', '8', 'Kế toán gửi bảng lương trước 12h ngày này'],
-    ['GEMINI_KEY', '', 'Khóa AI chấm ảnh (aistudio.google.com/apikey). Để trống = tắt AI'], ['AI_MODEL', 'gemini-2.5-flash', 'Tên mô hình AI'], ['THU_MUC_ANH', '', 'Tự tạo'], ['SO_TAY_PDF', '[]', 'Danh sách PDF sổ tay: [["Tên","link Drive"],…]'], ['GIU_ANH_NGAY', '45', 'Số ngày giữ ảnh']]);
+    ['GEMINI_KEY', '', 'Khóa AI chấm ảnh (aistudio.google.com/apikey). Để trống = tắt AI'], ['AI_MODEL', 'gemini-3.5-flash-lite', 'Tên mô hình AI (để trống = gemini-3.5-flash-lite)'], ['THU_MUC_ANH', '', 'Tự tạo'], ['SO_TAY_PDF', '[]', 'Danh sách PDF sổ tay: [["Tên","link Drive"],…]'], ['GIU_ANH_NGAY', '45', 'Số ngày giữ ảnh']]);
   // khóa cấu hình thêm sau (file đã có dữ liệu vẫn được bổ sung)
   const themKhoa = (k, v, g) => { const s = sh_(SHEETS.CAIDAT); const ks = s.getLastRow() > 1 ? s.getRange(2, 1, s.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : []; if (ks.indexOf(k) < 0) s.appendRow([k, v, g]); };
+  themKhoa('TEN_SHIP_GOI', 'Quang Huy=Huy lớn; Đình Huy=Huy bé', 'Tên gọi ngắn ở tab Lịch Ship cho người trùng tên (Tên đầy đủ hoặc 2 chữ cuối = tên gọi, cách nhau bằng dấu ;)');
   themKhoa('LINK_SHIP', 'https://docs.google.com/spreadsheets/d/1oyOwZ3r50k6TD_VQ_nkuXpeoBoB2mw07ZEqVI0QOl4U/edit', 'Link file "Jerry Ship · Dữ liệu" để tab Lịch Ship lấy lịch thật (chỉ đọc trang Lịch ca, Lịch ca - Yêu cầu, Nhân sự, Quy định)');
   vd(SHEETS.COSO, [['DVN', 'ĐVN', 'Đặng Văn Ngữ', '', '', '100', 'Quầy thu ngân', '', 'Tủ bánh', '', 'Cửa ra vào', ''], ['TC', 'Trại Cá', 'Trại Cá', '', '', '100', 'Quầy thu ngân', '', 'Tủ mát', '', 'Kệ hộp', '']]);
   vd(SHEETS.CA, [['DVN', 'A', '06:00', '11:30'], ['DVN', 'B', '12:00', '17:00'], ['DVN', 'BC', '12:00', '20:00'], ['DVN', 'C', '16:00', '20:00'], ['TC', 'A', '06:00', '11:30'], ['TC', 'B', '12:00', '17:00'], ['TC', 'BC', '12:00', '20:00'], ['TC', 'C', '16:00', '20:00']]);
@@ -1081,7 +1104,8 @@ function napLaiViecMau() {
   baoUI_('Đã nạp 28 việc mẫu (mã mới CV01–CV28). Ảnh mẫu cũ đã chuyển sang mã mới.');
 }
 function capMatKhauThieu() {
-  const TK = rows_(SHEETS.TK).map(r => r['Mã']); const out = [];
+  // người chưa có mật khẩu: chưa có dòng ở trang Tài khoản, hoặc có dòng nhưng trống PIN băm (vd. tự thêm mã bằng tay)
+  const TK = rows_(SHEETS.TK).filter(r => String(r['PIN băm'] || '').trim()).map(r => r['Mã']); const out = [];
   rows_(SHEETS.NV).filter(r => r['Trạng thái'] !== 'Đã nghỉ' && TK.indexOf(r['Mã']) < 0).forEach(r => { const t = pinMoi_(r['Mã']); datPin_(r['Mã'], t, true); out.push(r['Mã'] + ' ' + r['Họ tên'] + ': ' + t); });
   baoUI_(out.length ? 'Mật khẩu tạm (gửi riêng từng người):\n' + out.join('\n') : 'Ai cũng đã có mật khẩu.');
 }
@@ -1139,6 +1163,32 @@ function caiTuyenShip() {
 function goTuyenShip() {
   PropertiesService.getScriptProperties().deleteProperty('TUYEN_SHIP_LINK');
   SpreadsheetApp.getUi().alert('Đã gỡ. Mở lại app là nút Tuyến ship ẩn. Khóa và API vẫn giữ, muốn bật lại chỉ cần cài lại link.');
+}
+
+/* ===== Đổi mã nhân viên: thay mã cũ bằng mã mới ở MỌI trang (chấm công, lịch, tin nhắn, tài khoản…) để không mất lịch sử ===== */
+function doiMaNhanVien() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('Đổi mã nhân viên', 'Gõ mã cũ và mã mới, cách nhau bằng dấu cách. Ví dụ:  NV001 BH01\nCó thể đổi nhiều người, mỗi cặp một dòng.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const cap = r.getResponseText().split(/\n+/).map(x => x.trim().split(/\s+/)).filter(x => x.length === 2 && x[0] && x[1]);
+  if (!cap.length) { ui.alert('Chưa đúng mẫu. Ví dụ: NV001 BH01'); return; }
+  const coSan = rows_(SHEETS.NV).map(x => String(x['Mã']));
+  const trung = cap.filter(x => coSan.indexOf(x[1]) >= 0 && coSan.indexOf(x[0]) >= 0);
+  if (trung.length) { ui.alert('Mã mới đã có người dùng: ' + trung.map(x => x[1]).join(', ') + '. Chọn mã khác.'); return; }
+  const re = cap.map(x => [new RegExp('(^|[^A-Za-z0-9_])' + x[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z0-9_])', 'g'), x[1], x[0]]);
+  let dem = 0;
+  ss_().getSheets().forEach(sh => {
+    if (sh.getLastRow() < 1 || sh.getLastColumn() < 1) return;
+    const rg = sh.getDataRange(), v = rg.getValues(), f = rg.getFormulas(); let doi = false;
+    for (let i = 0; i < v.length; i++) for (let j = 0; j < v[i].length; j++) {
+      if (f[i][j] || typeof v[i][j] !== 'string' || !v[i][j]) continue;
+      let s = v[i][j]; re.forEach(([e, moi, cu]) => { if (s === cu) s = moi; else s = s.replace(e, (m, a) => a + moi); });
+      if (s !== v[i][j]) { v[i][j] = s; doi = true; dem++; }
+    }
+    if (doi) for (let i = 0; i < v.length; i++) for (let j = 0; j < v[i].length; j++) if (!f[i][j]) { /* giữ công thức */ } else v[i][j] = f[i][j];
+    if (doi) rg.setValues(v);
+  });
+  ui.alert('Đã đổi ' + cap.map(x => x[0] + ' → ' + x[1]).join(', ') + ' ở ' + dem + ' ô. Người được đổi mã cần đăng nhập lại; mật khẩu giữ nguyên.');
 }
 
 /* ===== dữ liệu mẫu cho bản demo (chạy trong phạm vi máy chủ) ===== */
