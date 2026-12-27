@@ -249,6 +249,12 @@ function mon_(d) { const w = dow_(d); return addD_(d, w === 0 ? -6 : 1 - w); }
 function uid_(p) { return (p || '') + Utilities.getUuid().slice(0, 8); }
 function nk_(ai, viec, ct) { try { add_(SHEETS.NK, { 'Lúc': now_(), 'Người': ai, 'Việc': viec, 'Chi tiết': String(ct).slice(0, 4000) }); } catch (e) { } }
 /* 27/12: ca bán hàng chỉ có A, B, C. Cùng người, cùng ngày, cùng cơ sở mà có A+B hoặc B+C thì nối thành một ca liền AB / BC / ABC */
+/* 28/12: giờ của một ca, kể cả khi một người làm liền nhiều ca (AB = đầu ca A đến cuối ca B) */
+function gioCa_(site, ca) {
+  const L = rows_(SHEETS.CA).filter(r => r['Cơ sở'] === site); const r1 = L.find(r => r['Mã ca'] === ca); if (r1) return r1;
+  const t = String(ca || '').split('').map(c => L.find(r => r['Mã ca'] === c)).filter(Boolean); if (!t.length) return null;
+  return { 'Cơ sở': site, 'Mã ca': ca, 'Bắt đầu': t[0]['Bắt đầu'], 'Kết thúc': t[t.length - 1]['Kết thúc'] };
+}
 function gopLich_(L) {
   const G = {}, out = []; L.forEach(r => { const k = r[0] + '|' + r[1] + '|' + r[2]; (G[k] = G[k] || []).push(r[3]); });
   Object.keys(G).forEach(k => { const [id, d, site] = k.split('|'); const cas = G[k]; const co = ['A', 'B', 'C'].filter(c => cas.indexOf(c) >= 0); const khac = cas.filter(c => ['A', 'B', 'C'].indexOf(c) < 0);
@@ -468,8 +474,8 @@ function khoiDong_(o, u) {
     sdt: u.vai === 'nv' && r['Mã'] !== u.id ? '' : str_(r['SĐT']), rate: u.vai === 'nv' && r['Mã'] !== u.id ? 0 : +r['Lương giờ'] || 0,
     bank: r['Mã'] === u.id || u.vai === 'kt' ? str_(r['Ngân hàng']) + ' ' + str_(r['Số tài khoản']) : ''
   }));
-  const sites = {}, siteFull = {}, geo = {}, vitri = {}; rows_(SHEETS.COSO).forEach(r => { sites[r['Mã']] = r['Tên ngắn']; siteFull[r['Mã']] = r['Tên đầy đủ']; geo[r['Mã']] = [r['Vĩ độ'] === '' ? null : +r['Vĩ độ'], r['Kinh độ'] === '' ? null : +r['Kinh độ'], +r['Bán kính (m)'] || 100]; vitri[r['Mã']] = [1, 2, 3].map(i => ({ n: str_(r['Vị trí ' + i]) || 'Vị trí ' + i, img: str_(r['Ảnh vị trí ' + i]) })); });
-  const shifts = {}; rows_(SHEETS.CA).forEach(r => { (shifts[r['Cơ sở']] = shifts[r['Cơ sở']] || []).push({ id: r['Mã ca'], s: hmCell_(r['Bắt đầu']), e: hmCell_(r['Kết thúc']) }); });
+  const sites = {}, siteFull = {}, geo = {}, vitri = {}; rows_(SHEETS.COSO).forEach(r => { sites[r['Mã']] = r['Tên ngắn']; siteFull[r['Mã']] = r['Tên đầy đủ']; const td = toaDo_(r['Vĩ độ'], r['Kinh độ']); geo[r['Mã']] = [td.lat, td.lng, +r['Bán kính (m)'] || 100, td.loi || '']; vitri[r['Mã']] = [1, 2, 3].map(i => ({ n: str_(r['Vị trí ' + i]) || 'Vị trí ' + i, img: str_(r['Ảnh vị trí ' + i]) })); });
+  const shifts = {}; rows_(SHEETS.CA).forEach(r => { if (/^[ABC]{2,3}$/.test(String(r['Mã ca']))) return; (shifts[r['Cơ sở']] = shifts[r['Cơ sở']] || []).push({ id: r['Mã ca'], s: hmCell_(r['Bắt đầu']), e: hmCell_(r['Kết thúc']) }); });
   const MOC = { 'Đầu ca': 'dau', 'Đơn sáng': 'don', 'Theo đơn': 'theodon', 'Báo cáo': 'bc', 'Vệ sinh': 'vs', 'Cuối ca': 'cuoi' };
   const tasks = rows_(SHEETS.VIEC).filter(r => r['Đang dùng'] !== 'Không' && r['Tên việc']).map(r => ({
     id: r['Mã'], t: r['Tên việc'], m: MOC[r['Mốc giờ']] || 'cuoi', vai: r['Vai'] || 'NV1', ca: (r['Ca A'] ? 'A' : '') + (r['Ca B'] ? 'B' : '') + (r['Ca C'] ? 'C' : ''),
@@ -555,7 +561,7 @@ function chamCong_(o, u) {
   const t = today_(); const gio = hm_(); const ph = toM_(gio);
   const lich = rows_(SHEETS.LICH).filter(r => r['Mã NV'] === u.id && r['Ngày'] === t);
   const site = o.site; const lg = gopLich_(lich.map(r => [u.id, t, r['Cơ sở'], r['Ca']])); const ca = o.ca || (lg.find(r => r[2] === site) || lg[0] || [])[3] || '';
-  const caRow = rows_(SHEETS.CA).find(r => r['Cơ sở'] === site && r['Mã ca'] === ca);
+  const caRow = gioCa_(site, ca);
   const cs = rows_(SHEETS.COSO).find(r => r['Mã'] === site);
   let canh = '';
   if (o.gps && cs && cs['Vĩ độ']) { const kc = khoangCach_([o.gps[0], o.gps[1]], [+cs['Vĩ độ'], +cs['Kinh độ']]); if (kc > (+cs['Bán kính (m)'] || 100)) canh = 'Chấm cách quán ' + kc + ' m'; }
@@ -719,9 +725,21 @@ function duyetXinNghi_(o, u) {
   guiTinHT_(r['Mã NV'], 'Thông báo', 'Đã duyệt nghỉ ca ' + r['Ca'] + ' ' + dmy_(r['Ngày']) + (o.kq ? ' · ' + o.kq : '') + '.');
   return {};
 }
+/* 28/12: đọc tọa độ cơ sở chịu được cách gõ tay trên Sheet: dấu phẩy thập phân (21,01534), cả cặp trong một ô ("21.015, 105.826"), link Google Maps.
+   Ô bị Sheet tự đổi thành ngày (gõ 21.01534 ở Sheet tiếng Việt) thì báo lỗi để kế toán gắn lại trong app. */
+function toaDo_(a, b) {
+  const so = v => { if (typeof v === 'number') return v; v = String(v == null ? '' : v).trim(); if (!v) return null; if (/^\d{4}-\d{2}-\d{2}/.test(v)) return NaN; if (v.indexOf('.') < 0 && (v.match(/,/g) || []).length === 1) v = v.replace(',', '.'); const n = Number(v); return isFinite(n) ? n : NaN; };
+  const cap = v => { const m = String(v || '').match(/(-?\d{1,3}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)/); return m ? [+m[1], +m[2]] : null; };
+  let lat = so(a), lng = so(b);
+  if (!(lat > 0) || !(lng > 0)) { const c = cap(a) || cap(b); if (c) { lat = c[0]; lng = c[1]; } }
+  const ok = lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 && lat !== 0 && lng !== 0 && isFinite(lat) && isFinite(lng);
+  if (ok) return { lat: lat, lng: lng };
+  const raw = String(a || '') + String(b || '');
+  return { lat: null, lng: null, loi: raw ? 'Tọa độ trên Sheet không đọc được (Vĩ độ: ' + String(a) + ' · Kinh độ: ' + String(b) + '). Kế toán gắn lại trong app: Tài khoản → Vị trí cơ sở.' : '' };
+}
 function luuCoSo_(o, u) {
   laKT_(u); const r = rows_(SHEETS.COSO).find(x => x['Mã'] === o.site); if (!r) return { ok: false, err: 'Không thấy cơ sở ' + o.site };
-  const v = { 'Vĩ độ': o.lat, 'Kinh độ': o.lng, 'Bán kính (m)': o.r || 100 };
+  const v = { 'Vĩ độ': String(+o.lat), 'Kinh độ': String(+o.lng), 'Bán kính (m)': String(+o.r || 100) }; // ghi chữ có dấu chấm: Sheet tiếng Việt định dạng chữ (@) sẽ đổi số thành "21,01" nếu ghi số
   (o.vt || []).forEach((x, i) => { v['Vị trí ' + (i + 1)] = x.n || ''; if (x.img) v['Ảnh vị trí ' + (i + 1)] = luuAnh_(x.img, 'vitri_' + o.site + '_' + (i + 1), 'Anh mau vi tri'); });
   set_(SHEETS.COSO, r._r, v); nk_(u.id, 'Sửa vị trí cơ sở', o.site); return {};
 }
@@ -870,6 +888,7 @@ const MAU_CA = { A: ['#F2C14E', '#4A2F00'], B: ['#4FB286', '#FFFFFF'], C: ['#5B7
 /** Số liệu chấm công một tháng: mỗi ca một dòng. */
 function ccThang_(m) {
   const CA = {}; rows_(SHEETS.CA).forEach(r => CA[r['Cơ sở'] + '|' + r['Mã ca']] = [toM_(hmCell_(r['Bắt đầu'])), toM_(hmCell_(r['Kết thúc']))]);
+  Object.keys(CA).forEach(k => { const st = k.split('|')[0]; ['AB', 'BC', 'ABC'].forEach(g => { const a = CA[st + '|' + g[0]], b = CA[st + '|' + g[g.length - 1]]; if (a && b && !CA[st + '|' + g]) CA[st + '|' + g] = [a[0], b[1]]; }); });
   const D = {}; rows_(SHEETS.DUYET).forEach(r => D[r['Loại'] + '|' + r['Mã dòng']] = r);
   const NV = {}; rows_(SHEETS.NV).forEach(r => NV[r['Mã']] = r);
   return rows_(SHEETS.CC).filter(r => String(r['Ngày']).slice(0, 7) === m && r['Giờ vào']).map(r => {
@@ -945,7 +964,7 @@ function xuatBaoCao_(m) {
   /* ===== FILE CHẤM CÔNG ===== */
   const fc = fileNam_('cc', nam); let s = fc.getSheetByName(ten) || fc.insertSheet(ten);
   dauTrang2_(s, 'BẢNG CHẤM CÔNG THÁNG ' + th + '/' + nam, 'Jerry Bakery · Bộ phận bán hàng · tự động từ app chấm công · cập nhật ' + now_(), 'TRẠNG THÁI: ' + tt);
-  const kh = [['A', 'Ca A 06:00–12:00'], ['B', 'Ca B 12:00–17:30'], ['C', 'Ca C 16:00–20:00'], ['AB', 'A+B liền 06:00–17:30'], ['BC', 'B+C liền 12:00–20:00']];
+  const kh = [['A', 'Ca A 06:00–12:00'], ['B', 'Ca B 12:00–17:30'], ['C', 'Ca C 16:00–20:00'], ['AB', 'Làm ca A và ca B (06:00–17:30)'], ['BC', 'Làm ca B và ca C (12:00–20:00)']];
   s.getRange(4, 1).setValue('KÝ HIỆU').setFontWeight('bold').setFontColor(XANH);
   kh.forEach((k, i) => { s.getRange(4, 4 + i * 4).setValue(k[0]).setBackground(MAU_CA[k[0]][0]).setFontColor(MAU_CA[k[0]][1]).setFontWeight('bold').setHorizontalAlignment('center'); s.getRange(4, 5 + i * 4).setValue(k[1]).setFontColor(XAM); });
   [['AC', 'Làm 2 ca trong ngày (ghi liền mã ca)'], ['P', 'Nghỉ có phép, đã duyệt'], ['A', 'Chữ đỏ: ca đó đi muộn'], ['', 'Cột chủ nhật tô hồng · nền vàng: bổ sung giờ chờ duyệt']].forEach((k, i) => { const c = s.getRange(5, 4 + i * 5); c.setValue(k[0]).setHorizontalAlignment('center').setFontWeight('bold'); if (i === 2) c.setFontColor(DO); if (i === 3) c.setBackground(VANG); s.getRange(5, 5 + i * 5).setValue(k[1]).setFontColor(XAM); });
@@ -1163,9 +1182,10 @@ function onOpen() {
 /* 27/12: ca chuẩn bán hàng A 06:00–12:00 · B 12:00–17:30 · C 16:00–20:00; ca nối AB, BC, ABC để app tính giờ khi một người làm liền 2–3 ca.
    Chạy lại cài đặt thì tự thêm ca còn thiếu và đổi giờ mặc định cũ (A 11:30, B 17:00) sang giờ mới; giờ chị đã tự sửa khác thì giữ nguyên. */
 function chuanCa_() {
-  const CHUAN = [['A', '06:00', '12:00'], ['B', '12:00', '17:30'], ['C', '16:00', '20:00'], ['AB', '06:00', '17:30'], ['BC', '12:00', '20:00'], ['ABC', '06:00', '20:00']];
+  const CHUAN = [['A', '06:00', '12:00'], ['B', '12:00', '17:30'], ['C', '16:00', '20:00']]; // 28/12: chỉ 3 ca. Làm 2–3 ca liền thì app tự tính giờ từ đầu ca đầu đến cuối ca cuối
   const CU = { A: ['06:00', '11:30'], B: ['12:00', '17:00'] };
   let sites = rows_(SHEETS.COSO).map(r => r['Mã']).filter(Boolean); if (!sites.length) sites = ['DVN', 'TC'];
+  rows_(SHEETS.CA).filter(r => /^[ABC]{2,3}$/.test(String(r['Mã ca']))).sort((a, b) => b._r - a._r).forEach(r => del_(SHEETS.CA, r._r)); // bỏ ca nối AB, BC, ABC cũ
   const L = rows_(SHEETS.CA);
   sites.forEach(st => CHUAN.forEach(([ma, a, b]) => {
     const r = L.find(x => x['Cơ sở'] === st && x['Mã ca'] === ma);
