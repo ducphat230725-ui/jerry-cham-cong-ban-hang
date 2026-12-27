@@ -1193,6 +1193,14 @@ textarea,select,[contenteditable]{font-size:14px!important}
 .vm9{width:auto!important;min-width:0!important;table-layout:auto}
 .vm9 th.t,.vm9 td.t{width:210px!important;min-width:210px!important;max-width:210px!important;line-height:1.4}
 .vm9 tr.gr td[colspan]{white-space:normal}
+header .ib .dot:not(.dot11){display:none!important}
+/* ô ngày trên iPhone: không tràn sang ô bên cạnh, cao bằng các ô khác */
+.hai10>div{min-width:0}
+input.i[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;height:38px!important;min-height:38px!important;line-height:1.3;text-align:left;background:#fff;color:#3E2216}
+input.i[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;padding:0}
+input.i[type=date]::-webkit-calendar-picker-indicator{opacity:.55}
+@supports (-webkit-touch-callout:none){input.i[type=date].trong10::before{content:'Chọn ngày';color:#A9968A}}
+.hai10{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media (max-width:340px){.hai10{grid-template-columns:minmax(0,1fr)}}
 
 #luuSt{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:60;font:600 12px 'Be Vietnam Pro',sans-serif;color:#1F6B3F;background:#E8F4EC;border:1px solid #BFE0CB;border-radius:999px;padding:5px 12px;max-width:92%;text-align:center}#luuSt:empty{display:none}#luuSt.bad{color:#A3231A;background:#FDE8E6;border-color:#F3B9B2;border-radius:12px}#luuSt button{border:0;background:#A3231A;color:#fff;border-radius:999px;padding:2px 10px;margin-left:6px;font-weight:700}
 .lgn{display:flex;flex-wrap:wrap;gap:6px}.lgn button{border:1.5px solid #E2D3BF;background:#FFFBF5;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;color:#5C3A22}.lgn button.on{background:#3E2216;border-color:#3E2216;color:#FBF3E8}
@@ -4693,22 +4701,23 @@ function bookSheet() {
 
 /* ===== Nút Tuyến ship (26/12): tròn 54px góc dưới phải, chỉ ở Trang chủ / Hôm nay =====
    Link do máy chủ cấp (linkTuyenShip_('ban'), hạn 24 giờ). Không có link thì không hiện nút. */
-const TS10_ICO = '<svg width="33" height="28" viewBox="0 0 33 28" aria-hidden="true"><path d="M4 23c4-1 6-6 11-6s7 4 13 3" fill="none" stroke="#D8B27A" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 3.6"/><circle cx="4" cy="23" r="2.6" fill="#FFC94D"/><circle cx="28" cy="20" r="2.6" fill="#FFC94D"/><path d="M16.5 2.5a6.6 6.6 0 0 0-6.6 6.6c0 4.9 6.6 11 6.6 11s6.6-6.1 6.6-11a6.6 6.6 0 0 0-6.6-6.6z" fill="#FFF6EC"/><circle cx="16.5" cy="9.1" r="2.6" fill="#D9560E"/></svg>';
+const TS10_ICO = '<svg width="40" height="34" viewBox="-0.25 -2.6 33 28" aria-hidden="true"><path d="M6.4 18.8L12.7 14.4L18.2 18.8L26.1 13.6" fill="none" stroke="#D8B27A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.4" cy="18.8" r="2.5" fill="#FFC94D"/><circle cx="26.1" cy="13.6" r="2.5" fill="#FFC94D"/><path d="M16.5 1.5a7.4 7.4 0 0 0-7.4 7.4c0 4.6 7.4 11.7 7.4 11.7s7.4-7.1 7.4-11.7a7.4 7.4 0 0 0-7.4-7.4z" fill="#FFF6EC"/><circle cx="16.5" cy="8.7" r="3.6" fill="#D9560E"/></svg>';
 /* Vé n2 dùng một lần, mở trong 15 phút (bản chung 27/12): nút cầm link sẵn; lấy vé mới khi mở Trang chủ, khi quay lại app,
    mỗi 10 phút và ngay sau mỗi lần bấm; vé quá 14 phút thì ẩn nút. Không lưu vé vào bộ nhớ máy. */
 window.TS_LUC = window.TS_LUC || 0; let ts10dang = false, ts10lanTrang = 0;
 async function veMoi10() {
-  if (ts10dang || window.DEMO || !window.API_READY || typeof api !== 'function') return; ts10dang = true;
+  if (ts10dang || window.DEMO || !window.API_READY || typeof api !== 'function' || !S.role || !LS.get('tk')) return; ts10dang = true;
   try { const j = await api('veTuyenShip', {}); window.TUYEN_SHIP = (j && j.tuyenShip) || ''; window.TS_LUC = Date.now() } catch (e) { } finally { ts10dang = false; tuyen10() }
 }
 function tuyen10() {
   let b = document.getElementById('ts10');
   const con = window.TUYEN_SHIP && Date.now() - (window.TS_LUC || 0) < 14 * 60 * 1000;
   const link = con ? window.TUYEN_SHIP : (window.DEMO ? '#tuyen-demo' : '');
-  if (!link) { if (b) b.classList.add('an'); if (window.TUYEN_SHIP && !con) veMoi10(); return }
+  if (!link || !S.role) { if (b) b.classList.add('an'); if (window.TUYEN_SHIP && !con) veMoi10(); return }
   if (!b) { b = document.createElement('a'); b.id = 'ts10'; b.target = '_blank'; b.rel = 'noopener'; b.setAttribute('aria-label', 'Mở Tuyến ship'); b.innerHTML = '<span class="o">' + TS10_ICO + '</span><span class="n">Tuyến ship</span>'; document.body.appendChild(b) }
   if (b.getAttribute('href') !== link) b.setAttribute('href', link);
-  const home = ['home', 'qhom', 'khom'].includes(S.tab);
+  /* chỉ hiện khi đã đăng nhập và đang ở Trang chủ; màn đăng nhập luôn ẩn */
+  const home = !!S.role && !!LS.get('tk') && ['home', 'qhom', 'khom'].includes(S.tab);
   if (home && !ts10lanTrang) { ts10lanTrang = 1; if (Date.now() - (window.TS_LUC || 0) > 60000) veMoi10() } else if (!home) ts10lanTrang = 0;
   /* đặt nút sát trên thanh menu như app Ship (cách 6px), tự tính theo chiều cao thanh menu và vùng an toàn của máy */
   const nav = document.querySelector('.nav'); if (nav) { const h = Math.max(0, innerHeight - nav.getBoundingClientRect().top) + 6; if (Math.abs((b._h || 0) - h) > 1) { b._h = h; b.style.setProperty('--ts10b', h + 'px') } }
@@ -4770,6 +4779,11 @@ function chonTruyen(ctx, truoc, chiTiem) {
   try { localStorage.setItem('jbhCanhDau', JSON.stringify([t.id].concat(ls.filter(x => x !== t.id)).slice(0, 30))) } catch (e) { }
   return t
 }
+/* ô ngày còn trống thì hiện chữ gợi ý (iPhone để trống trơn) */
+const ngay10 = () => document.querySelectorAll('input.i[type=date]').forEach(x => x.classList.toggle('trong10', !x.value));
+new MutationObserver(ngay10).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('input', e => { if (e.target && e.target.type === 'date') ngay10() }, true);
+document.addEventListener('change', e => { if (e.target && e.target.type === 'date') ngay10() }, true);
 document.addEventListener('change', e => { if (e.target && e.target.id === 'bsTm') { const w = document.getElementById('bsNhw'); if (w) w.hidden = e.target.checked } });
 
 /* =====================================================================
@@ -4952,7 +4966,7 @@ window.__H.push(e => {
   if (x === 'lgve') { if (S.lg.mode === 'moi') LS.del('tk'); Object.assign(S.lg, { mode: 'dn', step: 'pin', cu: '', moi: '', lai: '', pin: '', err: '', ok: '' }); render(); return false }
   if (x === 'retry') { guiLai(); return false }
   if (x === 'upd') { napLai().then(() => toast('Đã cập nhật lúc ' + S.upd)).catch(e2 => toast(e2.err || 'Chưa cập nhật được')); return false }
-  if (x === 'logout') { api('dangXuat').catch(() => { }); LS.del('tk'); LS.del('kd'); S.role = null; S.kt = false; Object.assign(S.lg, { mode: 'dn', step: 'pin', pin: '', err: '', ok: '' }); closeSheet(); render(); return false }
+  if (x === 'logout') { api('dangXuat').catch(() => { }); LS.del('tk'); LS.del('kd'); window.TUYEN_SHIP = ''; window.TS_LUC = 0; S.role = null; S.kt = false; Object.assign(S.lg, { mode: 'dn', step: 'pin', pin: '', err: '', ok: '' }); closeSheet(); render(); return false }
   if (x === 'mkok') { const a = val('#mk1'), c = val('#mk2'); if (a !== c) { toast('Hai lần nhập chưa khớp.'); return false } luu('doiMatKhau', { pin: a }, 'Đã đổi mật khẩu').then(() => closeSheet()).catch(e2 => toast(e2.err)); return false }
   /* nhân viên */
   if (x === 'ck-in' || x === 'ck-out') { const kind = x === 'ck-in' ? 'in' : 'out'; const st = S.ck; const xx = sch(C.meId, S.today); const ot = st.ot ? +(($('#otmin') || {}).value) || 0 : 0; const o = { kind, site: st.site || (S.att[S.today] || {}).site, ca: xx ? xx.ca : '', vai: st.vai, img: st.img, gps: S.gps, bs: ot || undefined, ly: ot ? (val('#otly') || 'Ở lại sau giờ') : undefined };
@@ -5097,7 +5111,7 @@ function chuaDoc11() {
 }
 function badge11() {
   const n = chuaDoc11().length;
-  document.querySelectorAll('[data-x="qtin"],[data-x="tin"],[data-x="ktin"]').forEach(b => { if (!b.closest('header')) return; let d = b.querySelector('.dot'); if (!n) { if (d) d.remove(); b.setAttribute('aria-label', 'Tin nhắn'); return } if (!d) { d = document.createElement('span'); d.className = 'dot'; b.appendChild(d) } d.textContent = n > 9 ? '9+' : n; b.setAttribute('aria-label', 'Tin nhắn, ' + n + ' tin chưa đọc') });
+  document.querySelectorAll('[data-x="qtin"],[data-x="tin"],[data-x="ktin"]').forEach(b => { if (!b.closest('header')) return; let d = b.querySelector('.dot'); if (!n) { if (d) d.remove(); b.setAttribute('aria-label', 'Tin nhắn'); return } if (!d) { d = document.createElement('span'); d.className = 'dot'; b.appendChild(d) } d.classList.add('dot11'); d.textContent = n > 9 ? '9+' : n; b.setAttribute('aria-label', 'Tin nhắn, ' + n + ' tin chưa đọc') });
 }
 let docCho11 = [], docHen11 = 0;
 function danhDoc11(id) {
@@ -5116,5 +5130,7 @@ function danhDoc11(id) {
   document.addEventListener('focusout', e => { if (e.target !== o) return; setTimeout(() => { if (document.activeElement === o) return; const zl = o && o.closest('.zl'); const zlb = zl && zl.querySelector('.zlb'); if (zlb) { zlb.style.minHeight = zlb.style.height = zlb.style.maxHeight = '' } document.body.classList.remove('go11'); o = null }, 150) });
   if (vv) vv.addEventListener('resize', () => setTimeout(vua, 30));
 })();
+
+setTimeout(() => { try { badge11() } catch (e) { } }, 0);
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script></body></html>
