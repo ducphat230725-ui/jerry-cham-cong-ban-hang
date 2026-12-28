@@ -1259,6 +1259,13 @@ body.kb28 .nav,body.kb28 nav.tabs,body.kb28 .ts10{display:none!important}
 .sheet .vt3 .shot img{object-fit:cover!important;background:none!important;max-height:none!important}
 /* 28/12: dải trên cùng (giờ, pin, sóng của điện thoại) màu sáng, nâu bắt đầu từ tiêu đề */
 body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#F6EBDD;z-index:2000;pointer-events:none}
+html{background:linear-gradient(to bottom,#F6EBDD 0,#F6EBDD 50%,#3E2216 50%,#3E2216 100%)}
+/* 28/12 theo cách app Ship: dải trên cùng màu kem, thanh nâu bắt đầu ngay dưới */
+html,body{background:#F6EBDD!important}
+body{padding-top:env(safe-area-inset-top)}
+body::before{display:none!important}
+.hd{padding-top:10px!important;top:env(safe-area-inset-top)!important}
+.lgr .dau{padding-top:40px!important}
 </style></head><body><div id="app"></div><script src="config.js"></script><script>if(/(^|[?&#])demo/.test((location.search||"").slice(1)+"&"+(location.hash||"").slice(1)))document.write('<script src="demo.js"><\/script>')</script><script>window.__H=[];window.addEventListener('click',function(e){for(var i=0;i<__H.length;i++){if(__H[i](e)===false){e.stopImmediatePropagation();e.preventDefault();return}}},true);
 function yOf(m){var t=(typeof S!=='undefined'&&S.today)||new Date().toISOString().slice(0,10);var y=+t.slice(0,4),c=+t.slice(5,7);return m>c?y-1:y}
 function M3(){var t=(typeof S!=='undefined'&&S.today)||new Date().toISOString().slice(0,10);var c=+t.slice(5,7);return [c-2,c-1,c].map(function(x){return x<1?x+12:x})}
@@ -1267,6 +1274,9 @@ function caTach(id){id=String(id||'');return caLaGop(id)?id.split(''):[id]}
 function caHien(st,days){return (C.shifts[st]||[]).filter(s=>!caLaGop(s.id))}
 /* 28/12: chỉ hiện ca A, B, C. Người làm liền AB hiện ở cả ca A và ca B; chốt (bàn giao) từng ca */
 function caCo(ca,id){return caTach(ca).includes(id)}
+/* 28/12 (giống app Ship): T2–T4 bảng xếp ca là tuần đang chạy (sửa được, bấm Mở lại nếu đã chốt); T5–T6 hiện tuần sau ở trạng thái khóa (chỉ xem đăng ký); T7–CN mở xếp và chốt tuần sau */
+function tuanXep28(t){t=t||S.today;const w=dow(t);return (w>=1&&w<=3)?mon(t):add(mon(t),7)}
+function choXep28(t){t=t||S.today;const w=dow(t);return w===4||w===5}
 function bgCuaToi(d,c){return (RT.bg||[]).some(b=>b.day===d&&b.ca===c&&b.by===C.meId&&!b.nhap)}
 function caChot(x){x=x||{};const t=caTach(x.ca);const d=S.today;for(const c of t)if(!bgCuaToi(d,c))return c;return t[t.length-1]}
 function caDaGui(x){x=x||{};const t=caTach(x.ca).filter(c=>bgCuaToi(S.today,c));return t.length?t[t.length-1]:caChot(x)}
@@ -1586,7 +1596,7 @@ const NVT=BH?[['home','home','Trang chủ'],['viec','check','Việc ca'],['bg','
 function nav(){return '<nav class="nav" style="grid-template-columns:repeat('+NVT.length+',1fr)">'+NVT.map(t=>'<button class="tab'+(S.tab===t[0]?' on':'')+'" data-tab="'+t[0]+'" '+(S.tab===t[0]?'aria-current="page"':'')+'>'+ico(t[1],21)+t[2]+''+'</button>').join('')+'</nav>'}
 /* ---------- trang chủ ---------- */
 function cover0(){const a=S.att[S.today];const x=sch(C.meId,S.today);const sh=x?shOf(x):null;let btn='';const tday=S.sel===S.today;
- if(tday){if(!a||a.in==null)btn='<button class="ring in" data-x="cin">'+ico('hand',28)+'<b>Check-in</b><small>'+(sh?'Ca '+x.ca+' · '+sh.s+'–'+sh.e:'ca bổ sung')+'</small></button>';else if(a.out==null)btn='<button class="ring out" data-x="cout">'+ico('out',26)+'<b>Check-out</b><small>đã làm '+(Math.round((Math.max(a.in,toM(sh?sh.s:'06:00'))+150-a.in)/6)/10)+' giờ</small></button>';else btn='<button class="ring done" disabled><b>Đã xong ca</b><small>'+hm(a.in)+' – '+hm(a.out)+'</small></button>'}
+ if(tday){if(!a||a.in==null)btn='<button class="ring in" data-x="cin">'+ico('hand',28)+'<b>Check-in</b><small>'+(sh?'Ca '+caTach(x.ca).join(' + ')+' · '+sh.s+'–'+sh.e:'ca bổ sung')+'</small></button>';else if(a.out==null)btn='<button class="ring out" data-x="cout">'+ico('out',26)+'<b>Check-out</b><small>đã làm '+(Math.round((Math.max(a.in,toM(sh?sh.s:'06:00'))+150-a.in)/6)/10)+' giờ</small></button>';else btn='<button class="ring done" disabled><b>Đã xong ca</b><small>'+hm(a.in)+' – '+hm(a.out)+'</small></button>'}
  let h='<div class="hero"><div class="cover">'+coverArt(S.cov)+'<div class="brand"><span class="jb">Jerry Bakery</span><span class="wish" style="font-family:'+S.font+'">'+E(S.wish)+'</span></div></div>'+btn;
  if(tday){h+='<div class="g3"><div class="'+(a&&a.in!=null?'vin':'')+'"><small>Giờ vào</small><b>'+(a&&a.in!=null?hm(a.in):'--:--')+'</b></div><div class="vca"><small>Ca</small><b>'+(x?caChip(x):'<span class="tag warn">Bổ sung</span>')+'</b><small>'+(sh?sh.s+'–'+sh.e:'chưa đăng ký')+'</small></div><div class="'+(a&&a.out!=null?'vout':'')+'"><small>Giờ ra</small><b>'+(a&&a.out!=null?hm(a.out):'--:--')+'</b></div></div>';
   if(a&&a.in!=null){const st=a.late?'<span class="tag bad">Muộn '+a.late+' phút</span>':a.early10?'<span class="tag ok"><b>Sớm '+a.early10+' phút</b></span>':'<span class="tag ok">Đúng giờ</span>';h+='<div class="hnote">'+st+' · '+E(C.sites[a.site])+(a.vai?' · bạn giữ vai <b>'+E(a.vai)+'</b>':'')+(a.out!=null?(a.bs?' · đã gửi bổ sung <b>'+a.bs+' phút</b>':''):'')+'</div>'}
@@ -1608,7 +1618,7 @@ const TILES=[['lich','cal','Lịch làm việc','#7B5CC4','#fff'],['dk','plus','
 function tiles(){return '<div class="tiles">'+TILES.filter(t=>BH||t[0]!=='ship').map(t=>'<button class="tile" data-tile="'+t[0]+'"><span class="tc" style="background:'+t[3]+';color:'+t[4]+'">'+ico(t[1],20)+'</span>'+t[2]+(t[0]==='bs'&&bsCho28()?'<span class="dot">'+bsCho28()+'</span>':'')+'</button>').join('')+'</div>'}
 function weekCard0(){const w=mon(S.sel);const L=C.shifts[me().site];let h='<div class="card wkcard"><h3>Lịch làm tuần này<span class="r"><button class="lnk" data-tile="lich">Xem ›</button></span></h3><div class="wk7">';
  for(let i=0;i<7;i++){const day=add(w,i);const x=sch(C.meId,day);h+='<button class="'+(day===S.today?'td':'')+'" data-day="'+day+'" aria-label="'+DOWL[dow(day)]+' '+dd(day)+(x?' ca '+x.ca:' nghỉ')+'"><small>'+DOW[dow(day)]+'</small><b>'+di(day).getDate()+'</b>'+L.map(s=>'<i style="'+(x&&caCo(x.ca,s.id)?'background:'+caCol(s.id)[0]:'')+'"></i>').join('')+'</button>'}
- const xt=sch(C.meId,S.today);h+='</div><div class="wlg">'+L.map(s=>'<span><i style="background:'+caCol(s.id)[0]+'"></i>Ca '+s.id+' '+s.s.replace(':00','')+'–'+s.e.replace(':00','')+'</span>').join('')+'</div><div class="wtoday">Hôm nay: '+(xt?'<b>Ca '+xt.ca+'</b> '+shOf(xt).s+'–'+shOf(xt).e+' · '+E(C.sites[xt.site]):'nghỉ')+'</div></div>';return h}
+ const xt=sch(C.meId,S.today);h+='</div><div class="wlg">'+L.map(s=>'<span><i style="background:'+caCol(s.id)[0]+'"></i>Ca '+s.id+' '+s.s.replace(':00','')+'–'+s.e.replace(':00','')+'</span>').join('')+'</div><div class="wtoday">Hôm nay: '+(xt?'<b>Ca '+caTach(xt.ca).join(' + ')+'</b> '+shOf(xt).s+'–'+shOf(xt).e+' · '+E(C.sites[xt.site]):'nghỉ')+'</div></div>';return h}
 const CONV=[{id:'ql',who:C.mgr,av:'Q',un:2,msgs:[['Khen','Hôm qua bàn giao ca rất đủ ý, cảm ơn em.','19/12 21:10'],['Nhắc nhở','Nhớ chụp ảnh cửa kính trước 11h nhé.','20/12 05:30']]},{id:'kt',who:'Kế toán',av:'K',un:0,msgs:[['Thông báo','Bảng lương tháng 11 đã gửi, ai sai số tài khoản báo lại nhé.','04/12 09:00']]},{id:'bp',who:'Cả bộ phận',av:'B',un:0,msgs:[['Thông báo','Từ 21/12 áp dụng mẫu việc mới cho Ca B thứ 7.','18/12 16:00']]},{id:'ht',who:'Hệ thống',av:'H',un:0,msgs:[['Thông báo','Nhắc: đăng ký ca tuần 28/12 – 3/1 trước 20h thứ Năm.','17/12 20:00']]}];
 const LBL={Khen:'khen','Nhắc nhở':'nhac','Thông báo':'tb'};
 function tinCard(){return '<div class="card"><h3>Tin nhắn<span class="r"><button class="lnk" data-x="tin">Tất cả ›</button></span></h3>'+CONV.slice(0,3).map(convRow).join('')+'</div>'}
@@ -1775,7 +1785,7 @@ function bg(){let h=block()+'<div class="wrap">'+seg2('bseg',S.bseg,['Ca hôm na
 const LSEG=[['toi','Của tôi'],['bp','Cả bộ phận'],['ship','Lịch Ship'],['dk','Đăng ký ca'],['bs','Bổ sung giờ']];
 function lich(){let h=block()+'<div class="wrap"><div class="chips scr">'+LSEG.map(s=>'<button class="chip'+(S.lseg===s[0]?' on':'')+'" data-lseg="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>';
  const w=mon(S.sel);const wn='<div class="wkn"><button class="arw2" data-lwk="-7" aria-label="Tuần trước">‹</button><b>Tuần '+dd(w)+' – '+dd(add(w,6))+(w===mon(S.today)?' · tuần này':'')+'</b><button class="arw2" data-lwk="7" aria-label="Tuần sau">›</button></div>';
- if(S.lseg==='toi'){let n=0,mi=0;let r='';for(let i=0;i<7;i++){const d=add(w,i);const x=sch(C.meId,d);if(x){n++;const sh=shOf(x);mi+=toM(sh.e)-toM(sh.s)}const c=x?caCol(x.ca):null;r+='<div class="lrow'+(d===S.today?' td':'')+'"><span class="d">'+DOW[dow(d)]+' '+dd(d)+'</span>'+(x?'<span class="lchip" style="background:'+c[2]+'"><b>Ca '+x.ca+'</b> '+shOf(x).s+'–'+shOf(x).e+' · '+E(C.sites[x.site])+'</span>'+(d>S.today?'<button class="lnk" data-x="toast" data-m="Đã mở mẫu Xin nghỉ / Đổi ca. Quản lý duyệt.">Xin nghỉ / Đổi ca</button>':''):'<span class="mute sm">Nghỉ</span>')+'</div>'}
+ if(S.lseg==='toi'){let n=0,mi=0;let r='';for(let i=0;i<7;i++){const d=add(w,i);const x=sch(C.meId,d);if(x){n++;const sh=shOf(x);mi+=toM(sh.e)-toM(sh.s)}const c=x?caCol(x.ca):null;r+='<div class="lrow'+(d===S.today?' td':'')+'"><span class="d">'+DOW[dow(d)]+' '+dd(d)+'</span>'+(x?'<span class="lchip" style="background:'+c[2]+'"><b>Ca '+caTach(x.ca).join(' + ')+'</b> '+shOf(x).s+'–'+shOf(x).e+' · '+E(C.sites[x.site])+'</span>'+(d>S.today?'<button class="lnk" data-x="toast" data-m="Đã mở mẫu Xin nghỉ / Đổi ca. Quản lý duyệt.">Xin nghỉ / Đổi ca</button>':''):'<span class="mute sm">Nghỉ</span>')+'</div>'}
   return h+wn+'<div class="card">'+r+'<div class="wtoday">Tuần này: <b>'+n+' ca</b> · '+(Math.round(mi/6)/10)+' giờ</div></div></div>'}
  if(S.lseg==='bp'){h+=wn+seg2('lsite',S.lsite==='DVN'?0:1,['ĐVN','Trại Cá']);const L=C.shifts[S.lsite];let r='<div class="card bpt"><table><thead><tr><th></th>'+L.map(s=>'<th><span class="cachip" style="background:'+caCol(s.id)[0]+';color:'+caCol(s.id)[1]+'">'+s.id+'</span></th>').join('')+'</tr></thead><tbody>';for(let i=0;i<7;i++){const d=add(w,i);r+='<tr class="'+(d===S.today?'td':'')+'"><td class="d">'+DOW[dow(d)]+'<br>'+dd(d)+'</td>'+L.map(s=>'<td>'+C.staff.filter(p=>{const x=sch(p.id,d);return x&&x.site===S.lsite&&caCo(x.ca,s.id)}).map(p=>'<span class="nm2'+(p.id===C.meId?' me':'')+'">'+E(first(p.id))+'</span>').join('')+'</td>').join('')+'</tr>'}return h+r+'</tbody></table></div><p class="sm mute">Ô có tên bạn tô cam nhạt.</p></div>'}
  if(S.lseg==='ship'){let r='<div class="card bpt"><table><thead><tr><th></th>'+C.shipCa.map(s=>'<th><span class="cachip" style="background:'+caCol(s[0]==='C'?'C':s[0])[0]+';color:'+caCol(s[0])[1]+'">'+s[0]+' '+s[1].slice(0,2)+'–'+s[2].slice(0,2)+'</span></th>').join('')+'</tr></thead><tbody>';for(let i=0;i<7;i++){const d=add(w,i);const n=+d.slice(-2);r+='<tr class="'+(d===S.today?'td':'')+'"><td class="d">'+DOW[dow(d)]+'<br>'+dd(d)+'</td>'+C.shipCa.map((s,ci)=>'<td>'+C.ship.filter((_,k)=>(k*7+n*3+ci)%5<2).map(t=>'<span class="nm2">'+t+'</span>').join('')+'</td>').join('')+'</tr>'}return h+wn+r+'</tbody></table></div><p class="sm mute">Lấy từ app Jerry Ship (chỉ xem).</p></div>'}
@@ -1873,7 +1883,7 @@ function schedTbl(title,rows,w,cell){return '<div class="card"><h3>'+title+'</h3
 function lich0(){let h=block('lich')+'<div class="wrap"><div class="segY s5 segW">'+LSEG.map(s=>'<button class="'+(S.lseg===s[0]?'on':'')+'" data-lseg="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>';const w=mon(S.sel);
  if(S.lseg==='toi'){let n=0,mi=0;let r='';for(let i=0;i<7;i++){const d=add(w,i);const x=sch(C.meId,d);const a=ATT[C.meId+'|'+d];if(x){n++;const sh=shOf(x);mi+=toM(sh.e)-toM(sh.s)}const c=x?caCol(x.ca):null;
    const kq=!x||d>S.today?'':d===S.today?'<span class="tag warn">Hôm nay</span>':!a?'<span class="tag bad">Không chấm</span>':a.late?'<span class="tag bad">Muộn '+a.late+'p</span>':'<span class="tag ok">Đúng giờ</span>';
-   r+='<div class="lrow'+(d===S.today?' td':'')+'"><span class="d">'+DOW[dow(d)]+' '+dd(d)+'</span>'+(x?'<span class="lchip" style="background:'+c[2]+'"><b>Ca '+x.ca+'</b> '+shOf(x).s+'–'+shOf(x).e+' · '+E(C.sites[x.site])+'</span>'+kq+(d>S.today?'<button class="xn" data-xn="'+d+'">Xin nghỉ ›</button>':''):'<span class="mute sm">Nghỉ</span>')+'</div>'}
+   r+='<div class="lrow'+(d===S.today?' td':'')+'"><span class="d">'+DOW[dow(d)]+' '+dd(d)+'</span>'+(x?'<span class="lchip" style="background:'+c[2]+'"><b>Ca '+caTach(x.ca).join(' + ')+'</b> '+shOf(x).s+'–'+shOf(x).e+' · '+E(C.sites[x.site])+'</span>'+kq+(d>S.today?'<button class="xn" data-xn="'+d+'">Xin nghỉ ›</button>':''):'<span class="mute sm">Nghỉ</span>')+'</div>'}
   return h+weekNav()+'<div class="card">'+r+'<div class="wtoday">Tuần này: <b>'+n+' ca</b> · '+(Math.round(mi/6)/10)+' giờ</div></div></div>'}
  if(S.lseg==='bp'){h+=weekNav();Object.keys(C.sites).forEach(st=>{h+=schedTbl(E(C.sites[st]),caHien(st,[0,1,2,3,4,5,6].map(i=>add(w,i))),w,(r,d)=>{const L=C.staff.filter(p=>{const x=sch(p.id,d);return x&&x.site===st&&x.ca===r.id});return L.length?L.map(p=>'<span class="nm3'+(p.id===C.meId?' me':'')+'">'+E(first(p.id))+'</span>').join(''):'<span class="trong">trống</span>'})});return h+'<p class="sm mute">Kéo ngang bảng để xem đủ 7 ngày.</p></div>'}
  if(S.lseg==='ship'){h+=weekNav()+seg2('shipv',S.shipv||0,['Kiểu bảng','Kiểu gọn']);if(!S.shipv)return h+schedTbl('Lịch shipper (chỉ xem)',C.shipCa.map(c=>({id:c[0],s:c[1],e:c[2]})),w,(r,d)=>{const n=+d.slice(-2);const ci=C.shipCa.findIndex(c=>c[0]===r.id);return C.ship.filter((_,k)=>(k*7+n*3+ci)%5<2).map(t=>'<span class="nm3">'+t+'</span>').join('')})+'<p class="sm mute">Lấy từ app Jerry Ship.</p></div>';
@@ -2508,7 +2518,7 @@ function kNav(){const n=kPend();return '<nav class="nav">'+KNAV.map(t=>'<button 
 function kPend(){return S.kreq.filter(r=>!r.st).length+S.kxn.filter(r=>!r.st).length+(S.L.reopen?1:0)+(S.X.locked?0:1)}
 const okTag=t=>'<span class="kq2 g">'+t+'</span>';
 /* ---------- dữ liệu xếp ca tuần sau ---------- */
-const NW=()=>add(mon(S.today),7);
+const NW=()=>tuanXep28();
 var unreg=p=>{const L=C.staff.filter(z=>z.site===p.site);return L.indexOf(p)===1};
 S.X={need:{},as:null,locked:false,reopen:false,old:null,nv:2,setMode:false,cell:null,lockAt:null};
 function xInit(){if(S.X.as)return;const as={};const nw=NW();C.staff.forEach(p=>{if(unreg(p))return;for(let i=0;i<7;i++){const d=add(nw,i);const x=SCH[p.id+'|'+d];if(!x)continue;const cas=caTach(x.ca);cas.forEach(c=>{const k=x.site+'|'+d+'|'+c;(as[k]=as[k]||[]).push(p.id)})}});S.X.as=as}
@@ -2519,7 +2529,7 @@ function xCaOf(id,d){const r=[];Object.keys(C.sites).forEach(st=>['A','B','C'].f
 function xStats(){let du=0,thieu=0,thua=0,n=0;const nw=NW();Object.keys(C.sites).forEach(st=>{for(let i=0;i<7;i++)['A','B','C'].forEach(c=>{const k=st+'|'+add(nw,i)+'|'+c;const a=xAs(k).length,b=xNeed(k);n++;if(a===b)du++;else if(a<b)thieu+=b-a;else thua+=a-b})});return{du,n,thieu,thua}}
 function xCopy(){const nw=NW();let t='LỊCH BÁN HÀNG TUẦN '+dd(nw)+' – '+dd(add(nw,6))+'\n';Object.keys(C.sites).forEach(st=>{t+='\n'+C.siteFull[st].toUpperCase()+'\n';for(let i=0;i<7;i++){const d=add(nw,i);t+=DOW[dow(d)]+' '+dd(d)+': '+['A','B','C'].map(c=>c+' '+(xAs(st+'|'+d+'|'+c).map(id=>first(id)).join(', ')||'—')).join(' · ')+'\n'}});return t.trim()}
 /* ---------- Lịch → Đăng ký ca (kế toán xếp, quản lý xem) ---------- */
-function qDK(){xInit();const nw=NW();const kt=canXep();const st=S.dksite||'DVN';const lk=S.X.locked&&!S.X.reopen;const SS=xStats();const reg=C.staff.filter(p=>!unreg(p)).length;const chua=C.staff.filter(unreg);
+function qDK(){xInit();const nw=NW();const kt=canXep()&&!choXep28();const st=S.dksite||'DVN';const lk=S.X.locked&&!S.X.reopen;const SS=xStats();const reg=C.staff.filter(p=>!unreg(p)).length;const chua=C.staff.filter(unreg);
  let h='<div class="stbar"><span class="mo3"><i>⏳</i><span>'+(S.X.locked?'Đã chốt<br>lịch':'Đang mở<br>đăng ký')+'</span></span><span class="sm">Tuần <b>'+dd(nw)+' – '+dd(add(nw,6))+'</b> · nhân viên đăng ký thứ Năm '+dd(add(nw,-4))+' đến 20h thứ Sáu '+dd(add(nw,-3))+' · người xếp ca xếp và chốt thứ Bảy '+dd(add(nw,-2))+'</span></div>';
  h+='<div class="x4"><div><b>'+reg+'/'+C.staff.length+'</b><small>đã đăng ký</small></div><div><b class="grn">'+SS.du+'/'+SS.n+'</b><small>ca đủ người</small></div><div><b class="red">'+SS.thieu+'</b><small>lượt thiếu</small></div><div><b style="color:#8A4B10">'+SS.thua+'</b><small>lượt thừa</small></div></div>'+(chua.length?'<p class="xred">Chưa đăng ký: '+chua.map(p=>E(p.name)).join(', ')+(kt?' · <button class="lnk2" data-x="nhacdk" data-ids="'+chua.map(p=>p.id).join(',')+'">Nhắc</button>':'')+'</p>':'');
  if(S.X.locked&&!S.X.reopen)h+='<div class="dks"><span>✓ Đã chốt lịch tuần '+dd(nw)+'<small>'+S.X.lockAt+' · cả đội đã thấy lịch</small></span>'+(kt?'<button class="b2" data-x="xopen">Mở lại</button>':'')+'</div>';
@@ -5139,7 +5149,7 @@ function nap(d) {
   }
   const m = KYM(d.today); const c = d.chot[m] || {}; const cL = d.chot[d.today.slice(0, 7)] || {}; S.q.sent = c.ql ? c.ql.slice(11, 16) + ' ' + dd(c.ql.slice(0, 10)) : null; S.q.lock = !!(c.khoa || c.ok);
   S.L = Object.assign(S.L || {}, { made: !!(d.chot.files && d.chot.files.bl), files: d.chot.files || {}, locked: c.khoa ? hmD(c.khoa) : false, sent: c.gui ? hmD(c.gui) : null, ok: c.ok ? hmD(c.ok) : null, back: c.back || null, reopen: !!c.mo, khac: S.L && S.L.khac || {}, note: {}, dkOk: {} });
-  RT.reg = d.dk || []; const nw = add(mon(d.today), 7); S.X = Object.assign(S.X || {}, { as: null, need: {}, locked: !!(cL.lich && String(cL.lich).slice(0, 10) === nw) || !!((d.chot[nw.slice(0, 7)] || {}).lich && String(d.chot[nw.slice(0, 7)].lich).slice(0, 10) === nw), reopen: false, lockAt: cL.lich ? String(cL.lich).slice(11) : '' });
+  RT.reg = d.dk || []; const nw = tuanXep28(d.today); S.X = Object.assign(S.X || {}, { as: null, need: {}, locked: !!(cL.lich && String(cL.lich).slice(0, 10) === nw) || !!((d.chot[nw.slice(0, 7)] || {}).lich && String(d.chot[nw.slice(0, 7)].lich).slice(0, 10) === nw), reopen: false, lockAt: cL.lich ? String(cL.lich).slice(11) : '' });
   S.kxn = (d.xn || []).filter(r => r.id !== C.meId || me0.vai !== 'nv').map(r => ({ k: r.k, id: r.id, d: r.d, ca: r.ca, thay: r.thay, thayOk: r.thayOk, bu: r.bu, ly: r.ly, bt: Math.round((di(r.d) - di(String(r.at).slice(0, 10))) / 864e5), st: r.st === 'duyet' ? 'ok' : r.st === 'tuchoi' ? 'tc' : null, kq: r.kq }));
   S.kreq = (d.hs || []).map(r => ({ k: r.k, id: r.id, k2: r.muc, k_: r.muc, t: r.t, at: String(r.at).slice(11, 16) + ' ' + dd(String(r.at).slice(0, 10)), st: r.st || null })); S.kreq.forEach(r => r.k = r.k_ || r.k);
   RT.hsKey = (d.hs || []).map(r => r.k);
@@ -5165,9 +5175,9 @@ aiFlag = function (id, d) { const a = ATT[id + '|' + d]; return a && a.ai ? Stri
 function bsAll() { const L = []; for (const k in ATT) { const [id, d] = k.split('|'); if (d < minDay() || d > S.today) continue; const a = ATT[k]; const x = SCH[k]; if (!x || !a.bs) continue; L.push({ k, id, day: d, x, ov: a.bs, xin: a.bs, dec: S.q.bs[k] || null, ly: a.ly || '' }) } return L.sort((a, b) => a.day < b.day ? 1 : -1) }
 function lateAll() { const L = []; for (const k in ATT) { const [id, d] = k.split('|'); if (d < minDay() || d > S.today) continue; const a = ATT[k]; const x = SCH[k]; if (!x || !a.late) continue; L.push({ k, id, day: d, x, lt: a.late, dec: S.q.late[k] || null }) } return L.sort((a, b) => a.day < b.day ? 1 : -1) }
 /* đăng ký ca: đọc đăng ký thật */
-unreg = function (p) { const nw = add(mon(S.today), 7); return !RT.reg.some(r => r[0] === p.id && r[6] === nw) };
+unreg = function (p) { const nw = tuanXep28(); return !RT.reg.some(r => r[0] === p.id && r[6] === nw) };
 function xReg(site, d, c) { return RT.reg.filter(r => r[1] === d && r[2] === site && (r[3] === c || (caTach(r[3]).length>1&&caTach(r[3]).includes(c)))).map(r => r[0]) }
-function xInit() { if (S.X.as) return; const as = {}; const nw = add(mon(S.today), 7);
+function xInit() { if (S.X.as) return; const as = {}; const nw = tuanXep28();
   if (S.X.locked) { for (const k in SCH) { const [id, d] = k.split('|'); if (d < nw || d > add(nw, 6)) continue; const x = SCH[k]; caTach(x.ca).forEach(c => { const kk = x.site + '|' + d + '|' + c; (as[kk] = as[kk] || []).push(id) }) } }
   else RT.reg.filter(r => r[6] === nw && r[3] !== 'off').forEach(r => caTach(r[3]).forEach(c => { const kk = r[2] + '|' + r[1] + '|' + c; (as[kk] = as[kk] || []).push(r[0]) }));
   S.X.as = as }
@@ -5176,7 +5186,7 @@ function blRows(m) { if (RT.bl && RT.bl.m === m) return RT.bl.rows.map(r => ({ p
 /* chấm công: giờ thật, vị trí thật */
 function openCham(kind) {
   const a = S.att[S.today] || {}; const n = new Date(); S.ck = { kind, site: kind === 'out' ? a.site : null, img: null, vai: a.vai || null, t: n.getHours() * 60 + n.getMinutes() }; S.gps = null;
-  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { S.gps = [+p.coords.latitude.toFixed(6), +p.coords.longitude.toFixed(6), Math.round(p.coords.accuracy)] }, () => { S.gps = null }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+  layViTri28();
   sheet(kind === 'in' ? 'Check-in' : 'Check-out', chamSheet(kind))
 }
 /* xin nghỉ: gắn mã cho ô nhập, nút Gửi thật (bản giao diện gốc tên xinNghi0) */
@@ -5224,8 +5234,8 @@ window.__H.push(e => {
   if (d.cssave) { const c = S.csEdit || {}; if (c.lat) luu('luuCoSo', { site: d.cssave, lat: c.lat, lng: c.lng, r: c.r, vt: c.vt.map(v => ({ n: v.n, img: String(v.img || '').startsWith('data:') ? v.img : '' })) }, 'Đã lưu vị trí cơ sở').then(() => napLai()).catch(() => { }); return }
   if (x === 'devreq') { luu('xinDoiMay', { dev: devId(), devName: devName(), ly: val('#devly') }, 'Đã gửi xin đổi máy').catch(() => { }); return }
   if (d.kmay) { const [i, st] = d.kmay.split('|'); const r = S.kmay[+i]; luu('duyetMay', { id: r.id, dongY: st === 'Đã duyệt' }, st).catch(() => { }); return }
-  if (x === 'xlock') { sau(() => luu('chotLich', { tuan: add(mon(S.today), 7), as: S.X.as }, 'Đã chốt lịch tuần').then(() => napLai()).catch(() => { })); return }
-  if (x === 'xopen') { luu('chotLich', { tuan: add(mon(S.today), 7), mo: true }, 'Đã mở lại lịch').catch(() => { }); return }
+  if (x === 'xlock') { sau(() => luu('chotLich', { tuan: tuanXep28(), as: S.X.as }, 'Đã chốt lịch tuần').then(() => napLai()).catch(() => { })); return }
+  if (x === 'xopen') { luu('chotLich', { tuan: tuanXep28(), mo: true }, 'Đã mở lại lịch').catch(() => { }); return }
   if (d.xnok != null) { const r = S.kxn[+d.xnok]; const a = S.xa || {}; sau(() => luu('duyetXinNghi', { k: r.k, bu: r.bu ? a.bu : undefined, thay: a.thay, kq: r.kq }, 'Đã duyệt xin nghỉ').then(() => napLai()).catch(() => { })); return }
   if (d.xntc != null) { const r = S.kxn[+d.xntc]; luu('duyetXinNghi', { k: r.k, tuChoi: true }, 'Đã từ chối').catch(() => { }); return }
   if (d.kreq) { const [i, st] = d.kreq.split('|'); const r = S.kreq[+i]; luu('xuLyHoSo', { k: RT.hsKey[+i], st }, st).catch(() => { }); return }
@@ -5320,7 +5330,7 @@ window.API_READY = true;
   } else render() })();
 /* vị trí: dùng tọa độ kế toán gắn (S.cs) và GPS thật */
 function kcSite(site) { const g = (S.cs || {})[site]; if (!g || !g.lat || !S.gps) return null; const R = 6371000, r = x => x * Math.PI / 180; const dLa = r(g.lat - S.gps[0]), dLo = r(g.lng - S.gps[1]); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(S.gps[0])) * Math.cos(r(g.lat)) * Math.sin(dLo / 2) ** 2; return { m: Math.round(2 * R * Math.asin(Math.sqrt(h))), max: g.r || 100 } }
-function gpsLine(site) { if (window.DEMO) return { ok: true, t: 'Bản demo: không kiểm tra vị trí thật' }; if (!S.gps) { setTimeout(() => { if ($('#ov') && S.ck && S.ck.site === site) sbody(chamSheet(S.ck.kind)) }, 1500); return { ok: false, t: 'Đang lấy vị trí… (cho phép trình duyệt dùng vị trí)' } } const kc = kcSite(site); if (!kc) return { ok: true, t: (S.cs[site] || {}).loi ? 'Đã lấy vị trí · tọa độ ' + E(C.sites[site]) + ' trên Sheet bị lỗi nên chưa so khoảng cách. Báo kế toán gắn lại vị trí trong app.' : 'Đã lấy vị trí · ' + E(C.sites[site]) + ' chưa gắn tọa độ nên chưa so khoảng cách' }; return kc.m > kc.max ? { ok: false, t: 'Cách ' + E(C.sites[site]) + ' ' + kc.m + ' m (cho phép ' + kc.max + ' m). Đến quán rồi chấm lại.' } : { ok: true, t: 'Cách ' + E(C.sites[site]) + ' ' + kc.m + ' m · trong bán kính ' + kc.max + ' m' } }
+function gpsLine(site) { if (window.DEMO) return { ok: true, t: 'Bản demo: không kiểm tra vị trí thật' }; if (!S.gps) { if (S.gpsLoi) return { ok: false, t: S.gpsLoi + ' <button class="lnk" data-x="gpslai">Thử lại ›</button>' }; setTimeout(() => { if ($('#ov') && S.ck && S.ck.site === site) sbody(chamSheet(S.ck.kind)) }, 1500); return { ok: false, t: 'Đang lấy vị trí…' + (S.gpsLan > 1 ? ' (lần ' + S.gpsLan + ')' : '') } } const kc = kcSite(site); if (!kc) return { ok: true, t: (S.cs[site] || {}).loi ? 'Đã lấy vị trí · tọa độ ' + E(C.sites[site]) + ' trên Sheet bị lỗi nên chưa so khoảng cách. Báo kế toán gắn lại vị trí trong app.' : 'Đã lấy vị trí · ' + E(C.sites[site]) + ' chưa gắn tọa độ nên chưa so khoảng cách' }; return kc.m > kc.max ? { ok: false, t: 'Cách ' + E(C.sites[site]) + ' ' + kc.m + ' m (cho phép ' + kc.max + ' m). Đến quán rồi chấm lại.' } : { ok: true, t: 'Cách ' + E(C.sites[site]) + ' ' + kc.m + ' m · trong bán kính ' + kc.max + ' m' } }
 /* bàn giao từ ca trước: dữ liệu thật */
 function bgPrev() { const a = S.att[S.today] || {}; const x = sch(C.meId, S.today) || {}; const site = a.site || x.site; const ci = c => ['A', 'B', 'BC', 'C'].indexOf(c);
   return RT.bg.filter(b => b.site === site && !b.nhap && (b.day < S.today || (b.day === S.today && ci(b.ca) < ci(x.ca)))).sort((p, q) => p.day === q.day ? ci(q.ca) - ci(p.ca) : p.day < q.day ? 1 : -1)[0] }
@@ -5456,6 +5466,7 @@ function coverArt0(i) { const n = pool9(); i = ((i % n) + n) % n; if (i < COV11.
 
 /* 28/12: nhớ màn đang xem (tab, các thanh chọn) để lần sau mở app vào thẳng màn đó (giữ trong 12 giờ, đúng người) */
 function vtNap(id) {
+  return; /* 28/12: chị Trang chốt mở app luôn về Trang chủ, không mở lại màn cũ */
   try { const v = LS.get('vt'); if (!v || v.id !== id || Date.now() - v.at > 12 * 36e5) return; Object.keys(v.s || {}).forEach(k => { S[k] = v.s[k] }) } catch (e) { }
 }
 (function () {
@@ -5465,6 +5476,18 @@ function vtNap(id) {
     return r
   }
 })();
+
+/* 28/12: lấy vị trí khi chấm công — báo rõ khi máy chưa cho dùng vị trí hoặc sóng yếu, có nút Thử lại (trước đây đứng mãi ở "Đang lấy vị trí…") */
+function layViTri28() {
+  S.gpsLoi = ''; S.gpsLan = (S.gpsLan || 0) + 1; const ve = () => { if ($('#ov') && S.ck) sbody(chamSheet(S.ck.kind)) };
+  if (!navigator.geolocation) { S.gpsLoi = 'Máy này không cho lấy vị trí.'; return }
+  const ok = p => { S.gps = [+p.coords.latitude.toFixed(6), +p.coords.longitude.toFixed(6), Math.round(p.coords.accuracy)]; S.gpsLoi = ''; ve() };
+  navigator.geolocation.getCurrentPosition(ok, e => {
+    if (e && e.code === 1) { S.gpsLoi = 'Máy chưa cho app dùng vị trí. iPhone: <b>Cài đặt → Quyền riêng tư & Bảo mật → Dịch vụ định vị</b>: bật, rồi vào <b>Trang web Safari</b> chọn <b>Khi dùng app</b>. Android: bật Vị trí và cho Chrome dùng vị trí.'; ve(); return }
+    navigator.geolocation.getCurrentPosition(ok, () => { S.gpsLoi = 'Chưa bắt được vị trí (sóng GPS yếu). Bật Vị trí, ra gần cửa rồi bấm Thử lại.'; ve() }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 });
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+}
+window.__H.unshift(e => { const b = e.target.closest && e.target.closest('[data-x="gpslai"]'); if (!b) return; S.gps = null; layViTri28(); if (S.ck) sbody(chamSheet(S.ck.kind)); return false });
 
 /* 28/12: làm liền 2–3 ca (vd A+B): hết ca A thì nhắc chốt ca A (gửi bàn giao ca A), không phải chấm lại */
 function nhacChot28() {
@@ -5510,7 +5533,7 @@ function nhacChot28() {
 /* ===== 28/12: nháp xếp ca không bị mất =====
    App tự làm mới mỗi 30 giây và khi mở lại; trước đây mỗi lần làm mới là xóa các ô vừa xếp chưa chốt.
    Giờ các ô đã xếp được giữ trên máy (theo tuần) cho tới khi bấm Chốt lịch. */
-function xNhapKey() { return 'xnhap_' + add(mon(S.today), 7) }
+function xNhapKey() { return 'xnhap_' + tuanXep28() }
 (function () {
   const o = nap; nap = function (d) {
     const giu = S.X ? { reopen: S.X.reopen, old: S.X.old } : null;
@@ -5537,6 +5560,45 @@ window.__H.unshift(e => {
     } catch (er) { }
   }, 0)
 });
+/* đã chốt lịch tuần sau thì khóa ô xếp ca, kể cả khi trang Chốt tháng lưu tháng kiểu ngày */
+(function () {
+  const o = nap; nap = function (d) {
+    const r = o.apply(this, arguments);
+    try { const nw = tuanXep28(d.today); const da = Object.keys(d.chot || {}).some(k => d.chot[k] && String(d.chot[k].lich || '').slice(0, 10) === nw); if (da && !S.X.reopen && !S.X.locked) { S.X.locked = true; S.X.as = null; LS.del(xNhapKey()) } } catch (e) { }
+    return r
+  }
+})();
+/* ===== 28/12: thanh chọn dài (Của tôi · Cả bộ phận · … · Xếp ca) không nhảy về đầu khi bấm ===== */
+function giuThanh28() {
+  document.querySelectorAll('#app .segY, #app .chips.scr, #app .segN').forEach(t => {
+    if (t.scrollWidth <= t.clientWidth + 2) return; const b = t.querySelector('.on'); if (!b) return;
+    const x = b.getBoundingClientRect().left - t.getBoundingClientRect().left + t.scrollLeft; t.scrollLeft = Math.max(0, x - (t.clientWidth - b.offsetWidth) / 2)
+  })
+}
+(function () { const R = window.render; window.render = function () { const r = R.apply(this, arguments); try { giuThanh28() } catch (e) { } return r } })();
+/* chốt lịch mà chưa xếp ai thì không gửi (tránh gửi lịch trống cho cả đội) */
+window.__H.unshift(e => {
+  const b = e.target.closest && e.target.closest('[data-x="xlock"]'); if (!b) return;
+  try { if (typeof xInit === 'function') xInit(); const n = Object.values(S.X.as || {}).reduce((t, a) => t + (a || []).length, 0); if (!n) { toast('Chưa xếp ai vào ca nào nên chưa chốt được. Chạm từng ô để xếp người rồi chốt.'); return false } } catch (er) { }
+});
+/* ===== 28/12: mở chuông là coi như đã xem các tin mới, số trên chuông tắt (cả khi mở lại app) ===== */
+function docHet28() {
+  try { const d = RT.d; if (!d || !d.me) return; const me = d.me.id; const L = chuaDoc11(); if (!L.length) return;
+    L.forEach(t => { t.read = (t.read || []).concat([me]) }); api('docTin', { ks: L.map(t => t.k) }).catch(() => { }); badge11() } catch (e) { }
+}
+window.__H.unshift(e => { const b = e.target.closest && e.target.closest('[data-x="qtin"],[data-x="tin"],[data-x="ktin"]'); if (b && b.closest('header')) setTimeout(docHet28, 800) });
+/* lời giải thích tuần đang xếp (giống app Ship) */
+(function () {
+  const q = qDK; qDK = function () {
+    let h = q.apply(this, arguments); try {
+      const nw = NW(); const kh = dd(nw) + '–' + dd(add(nw, 6)); let t = '';
+      if (nw === mon(S.today)) t = 'Tuần <b>' + kh + '</b> đang chạy. Bảng này giữ đến hết <b>thứ 4</b> để sửa khi cần' + (S.X.locked ? ' (bấm <b>Mở lại</b> ở cuối trang)' : '') + '. Từ thứ 5 chuyển sang tuần sau.';
+      else if (choXep28()) t = '🔒 Tuần sau <b>' + kh + '</b>: nhân viên đang đăng ký (thứ 5 đến 20h thứ 6). <b>Thứ 7</b> mở để xếp và chốt. Giờ chỉ xem đăng ký.';
+      if (nw === mon(S.today)) h = h.replace(/<div class="stbar">[\s\S]*?<\/span><\/span><span class="sm">[\s\S]*?<\/span><\/div>/, '');
+      if (t) h = '<div class="dlp" style="background:#F6EEE3;border-color:#E8D9C5;color:#5C3A22">' + t + '</div>' + h
+    } catch (e) { } return h
+  }
+})();
 
 /* ===== Quẻ đầu năm TỰ ĐỘNG theo từng năm âm lịch (mã dùng chung với app Ship: claude/li-xi-code/que_tudong.js) =====
    Mỗi năm tự tính: can chi, mệnh (nạp âm) của năm; quan hệ tuổi (con giáp) của từng người với năm
@@ -5797,6 +5859,6 @@ function bsCho28(){try{return bsAll().filter(r=>r.id===C.meId&&!r.dec).length}ca
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update().catch(function(){})})}).catch(function(){});
 /* 28/12: mở app luôn chạy bản code mới nhất. Bản trên máy khác bản trên mạng thì tải lại 1 lần */
-window.APPV='cd63c73057';
+window.APPV='bf91ee374b';
 function kiemBan(){if(navigator.onLine===false)return;fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/const V = '[a-z]+-([^']+)'/);if(!m||m[1]===APPV)return;var k='jrl_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}Promise.all(['./index.html','./config.js'].map(function(u){return fetch(u,{cache:'reload'}).catch(function(){})})).then(function(){return navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(function(r){return r&&r.update()})}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
 kiemBan();document.addEventListener('visibilitychange',function(){if(!document.hidden)kiemBan()});</script></body></html>

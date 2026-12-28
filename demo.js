@@ -227,14 +227,16 @@ function rows_(n) {
   return v.filter(r => r.join('') !== '').map((r, i) => { const o = { _r: i + 2 }; h.forEach((k, j) => o[k] = r[j] instanceof Date ? fmtCell_(r[j], k) : r[j]); return o; });
 }
 function fmtCell_(d, k) {
+  if (k === 'Tháng' || k === 'Tuần chốt') return Utilities.formatDate(d, TZ, 'yyyy-MM'); // 28/12: Sheet tiếng Việt hay tự đổi "2027-01" thành ngày
   if (/Giờ|Bắt đầu|Kết thúc/.test(k) && d.getFullYear() < 1901) return Utilities.formatDate(d, TZ, 'HH:mm');
   if (/Lúc|lúc|Cập nhật|Khóa đến/.test(k)) return Utilities.formatDate(d, TZ, 'yyyy-MM-dd HH:mm');
   return Utilities.formatDate(d, TZ, 'yyyy-MM-dd');
 }
 const HDR = {};
 function hdr_(n) { if (!HDR[n]) { const s = sh_(n); HDR[n] = s.getLastColumn() ? s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0].map(String) : COLS[n]; } return HDR[n]; }
-function add_(n, o) { const s = sh_(n); const h = hdr_(n); s.appendRow(h.map(k => !k || o[k] === undefined ? '' : o[k])); return s.getLastRow(); }
-function set_(n, r, o) { const s = sh_(n); const h = hdr_(n); Object.keys(o).forEach(k => { const j = h.indexOf(k); if (j >= 0) s.getRange(r, j + 1).setValue(o[k]); }); }
+function chu_(v) { return typeof v === 'string' && /^\d{4}-\d{2}$/.test(v) ? "'" + v : v; } // giữ "2027-01" là chữ, không để Sheet đổi thành ngày
+function add_(n, o) { const s = sh_(n); const h = hdr_(n); s.appendRow(h.map(k => !k || o[k] === undefined ? '' : chu_(o[k]))); return s.getLastRow(); }
+function set_(n, r, o) { const s = sh_(n); const h = hdr_(n); Object.keys(o).forEach(k => { const j = h.indexOf(k); if (j >= 0) s.getRange(r, j + 1).setValue(chu_(o[k])); }); }
 function del_(n, r) { sh_(n).deleteRow(r); }
 function upsert_(n, match, o) { const L = rows_(n).filter(match); if (L.length) { set_(n, L[0]._r, o); return L[0]._r; } return add_(n, o); }
 function cfg_(k, d) { const r = rows_(SHEETS.CAIDAT).find(x => x['Khóa'] === k); return r && r['Giá trị'] !== '' ? r['Giá trị'] : d; }
@@ -646,7 +648,7 @@ function apLich_(d, ca, tu, den) {
 }
 
 /* ===================== TIN NHẮN, HỒ SƠ ===================== */
-function guiTinHT_(to, loai, t) { add_(SHEETS.TIN, { 'Mã': uid_('T'), 'Lúc': now_(), 'Người gửi': 'HT', 'Gửi tới': to, 'Loại': loai, 'Nội dung': t }); }
+function guiTinHT_(to, loai, t) { const cu = addD_(today_(), -1); if (rows_(SHEETS.TIN).some(r => r['Người gửi'] === 'HT' && String(r['Gửi tới']) === String(to) && r['Nội dung'] === t && String(r['Lúc']) >= cu)) return; /* 28/12: không gửi trùng một thông báo trong 1 ngày */ add_(SHEETS.TIN, { 'Mã': uid_('T'), 'Lúc': now_(), 'Người gửi': 'HT', 'Gửi tới': to, 'Loại': loai, 'Nội dung': t }); }
 function guiTin_(o, u) {
   const anh = (o.imgs || []).map((x, i) => luuAnh_(x, 'tin_' + Date.now() + '_' + i, 'Tin nhan')).join(',');
   const k = uid_('T'); add_(SHEETS.TIN, { 'Mã': k, 'Lúc': now_(), 'Người gửi': u.id, 'Gửi tới': u.vai === 'nv' ? (o.to || 'QL') : (o.to || 'all'), 'Loại': o.loai || 'Tin', 'Nội dung': sach_(o.t), 'Ảnh': anh, 'Trả lời tin': o.re || '' });
