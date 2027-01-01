@@ -1300,7 +1300,7 @@ const money=n=>(Math.round(n)||0).toLocaleString('vi-VN')+'đ';
 const k=n=>n>=1000?(Math.round(n/1000)).toLocaleString('vi-VN')+'k':String(n);
 const ini=n=>n.trim().split(/\s+/).pop()[0];
 const tag=(t,c)=>'<span class="tag '+(c||'')+'">'+E(t)+'</span>';
-const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const hm=m=>(m==null||!isFinite(m))?'--:--':String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const toM=s=>{const p=s.split(':');return +p[0]*60+ +p[1]};
 let toastT;
 function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},2600)}
@@ -2017,7 +2017,7 @@ function kdays0(){const s=mstats(S.kmon);return '<div class="kd4"><div class="g1
 /* ---------- dữ liệu quản lý ---------- */
 const MG={name:'',id:'',role:'Quản lý bán hàng',dob:'',sdt:''};
 S.q={tab:'qhom',dseg:0,bseg:0,bsite:'DVN',bs:{},late:{},chot:{},sent:null,vm:{d:1,ca:'A'},rcp:[]};
-function pst(id,m){const L=[];for(let d=yOf(m)+'-'+pad(m)+'-01';+d.split('-')[1]===m&&d<S.today;d=add(d,1)){const x=SCH[id+'|'+d];const a=ATT[id+'|'+d];if(x&&a){const sh=shOf(x);const s=toM(sh.s),e=toM(sh.e);const ov=a.out==null?0:Math.max(0,a.out-e);L.push({d,x,a,hs:hsLe28(d),min:hsLe28(d)*(a.out==null?0:Math.max(0,Math.min((a.som&&((S.q.som||{})[id+'|'+d]?(S.q.som||{})[id+'|'+d].st==='du':/^Hết đơn/.test(a.lySom||'')))?e:a.out,e)-Math.max(a.in,s))+(ov>15&&ov<=25?ov:0)),late:a.in>s?a.in-s:0,early:s-a.in>=10,ov,caA:x.ca==='A'&&a.in<=s})}else if(x)L.push({d,x,miss:1})}
+function pst(id,m){const L=[];for(let d=yOf(m)+'-'+pad(m)+'-01';+d.split('-')[1]===m&&d<S.today;d=add(d,1)){const x=SCH[id+'|'+d];const a=ATT[id+'|'+d];if(x&&a){const sh=shOf(x);if(sh&&sh.bs){const dq=(S.q.bs||{})[id+'|'+d];const v=dq&&dq.st!=='khong'?(+dq.v||+a.bs||0):0;L.push({d,x,a,hs:hsLe28(d),min:hsLe28(d)*v,late:0,early:false,ov:0,caA:false});continue}const s=toM(sh.s),e=toM(sh.e);const ov=a.out==null?0:Math.max(0,a.out-e);L.push({d,x,a,hs:hsLe28(d),min:hsLe28(d)*(a.out==null?0:Math.max(0,Math.min((a.som&&((S.q.som||{})[id+'|'+d]?(S.q.som||{})[id+'|'+d].st==='du':/^Hết đơn/.test(a.lySom||'')))?e:a.out,e)-Math.max(a.in,s))+(ov>15&&ov<=25?ov:0)),late:a.in>s?a.in-s:0,early:s-a.in>=10,ov,caA:x.ca==='A'&&a.in<=s})}else if(x)L.push({d,x,miss:1})}
  const W=L.filter(r=>!r.miss);let tv=0,td=0;W.forEach(r=>{const p=pastStat(r.d,r.x);tv+=p.done;td+=p.L.length});return{L,n:W.length,h:Math.round(W.reduce((t,r)=>t+r.min,0)/6)/10,late:W.filter(r=>r.late).length,lateMin:W.reduce((t,r)=>t+r.late,0),early:W.filter(r=>r.early).length,bs:W.filter(r=>r.ov>15&&r.ov<=25).reduce((t,r)=>t+r.ov,0),caA:W.filter(r=>r.caA).length,miss:L.filter(r=>r.miss).length,viec:td?Math.round(tv/td*100):0,dg:W.length?Math.round((W.length-W.filter(r=>r.late).length)/W.length*100):0}}
 const hsh=s=>{let r=0;for(const c of s)r=(r*31+c.charCodeAt(0))%9973;return r};
 function bsAll(){const L=[];for(const k in ATT){const [id,d]=k.split('|');if(d<minDay()||d>=S.today)continue;const x=SCH[k];if(!x)continue;const ov=ATT[k].out-toM(shOf(x).e);if(ov>15){const dec=S.q.bs[k]||(d<'2026-12-14'?{st:hsh(k)%5===0?'mot':'du',v:hsh(k)%5===0?Math.round(ov/2):ov}:null);L.push({k,id,day:d,x,ov,xin:ov,dec,ly:['Khách đặt bánh sinh nhật sát giờ','Ở lại gói đơn sỉ','Chờ shipper lượt cuối','Kiểm tồn cuối ca lâu'][hsh(k)%4]})}}return L.sort((a,b)=>a.day<b.day?1:-1)}
@@ -2122,7 +2122,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-x="go-ql"]
 C.siteFull={DVN:'Đặng Văn Ngữ',TC:'Trại Cá'};
 const RATE={BH001:25000,BH002:28000,BH003:22000,BH004:26000,BH005:24000,BH006:23000,BH007:27000};
 const SHOP=s=>'<span class="shopi" aria-hidden="true">'+C.logo.replace('width="34" height="34"','width="'+(s||16)+'" height="'+(s||16)+'"')+'</span>';
-const sq=(ca,sm)=>{const c=caCol(ca);return '<span class="sq'+(sm?' s':'')+'" style="background:'+c[0]+';color:'+c[1]+'">'+ca+'</span>'};
+const sq=(ca,sm)=>{const c=caCol(ca);return '<span class="sq'+(sm?' s':'')+'" style="background:'+c[0]+';color:'+c[1]+'">'+(ca||'BS')+'</span>'};
 const ibtn=(attr,ic,lbl)=>'<button class="ib2" '+attr+' aria-label="'+E(lbl)+'">'+ic+'</button>';
 const pencil='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>';
 /* ===================== phía nhân viên ===================== */
@@ -6088,6 +6088,212 @@ maxDay = function () { const t = di(S.today); const cuoi = iso(new Date(t.getFul
   const N = nut10; nut10 = function (a, x, sh) { let h = N.call(this, a, x, sh && sh.bs ? null : sh); try { if (x && sh && !sh.bs && caTach(x.ca).length > 1) h = h.split('Ca ' + x.ca + ' · ').join('Ca ' + caTach(x.ca).join(' + ') + ' · ') } catch (e) { } return h };
 })();
 
+/* 12. "Xem các tháng cũ hơn": trước đây hiện danh sách tháng 9, 8, 7, 6, 5 cố định (của bản demo), thiếu tháng 10 và không mở được.
+       App chỉ giữ dữ liệu 3 tháng gần nhất (đang hiện ở các nút tháng), nên báo rõ tháng cũ xem ở đâu. */
+window.__H.unshift(function (e) {
+  const b = e.target.closest && e.target.closest('[data-x="oldm"]'); if (!b) return;
+  const ms = M3(); const cu = ms[0]; const y = yOf(cu);
+  const nv = S.role === 'nv';
+  sheet('Các tháng cũ hơn', '<div class="card"><p>App đang giữ kết quả <b>3 tháng gần nhất</b>: ' + ms.map(k => 'tháng ' + k).join(', ') + '.</p>' +
+    '<p class="sm mute mt">Các tháng trước tháng ' + cu + '/' + y + ' chưa có trong app. ' +
+    (nv ? 'Cần xem lại, bạn nhắn kế toán để được gửi bảng chấm công / phiếu lương tháng đó.' : 'Xem trong file <b>Cham cong Ban hang</b> và <b>Bang luong Ban hang</b> của năm đó trên Google Drive (mỗi tháng một trang).') + '</p></div>');
+  return false;
+});
+
+/* ===== 01/01/2027 (18h): chấm công khi hôm nay KHÔNG có ca trong lịch (chị Trang chốt) =====
+   Check-in: hỏi "Bạn làm ca nào?" → Ca A / Ca B / Ca C / Giờ tự chọn.
+   - Chọn ca A/B/C: tính như ca thường (muộn, về sớm, tăng ca theo giờ ca đó); quản lý thấy ghi chú "Ngoài lịch".
+   - Giờ tự chọn: không tính đi muộn; check-out bắt buộc ghi lý do; giờ làm gửi quản lý duyệt ở tab Duyệt (mục Bổ sung giờ),
+     chưa duyệt thì chưa tính giờ. */
+function caTT02(site, c) { const r = (C.shifts[site] || []).find(s => s.id === c); return r ? r.s + '–' + r.e : '' }
+function coLich02() { const x = SCH[C.meId + '|' + S.today]; return !!(x && !x.bs02) }
+function buocCa02(st) {
+  const L = [['A', 'Ca A'], ['B', 'Ca B'], ['C', 'Ca C'], ['tu', 'Giờ tự chọn']];
+  const sub = st.caBs === 'tu' ? 'Không tính đi muộn. Lúc check-out ghi lý do, quản lý duyệt thì mới tính giờ.' : st.caBs ? 'Tính như ca thường: muộn, về sớm, tăng ca theo giờ ' + caTT02(st.site, st.caBs) + '. Quản lý thấy ghi chú "ngoài lịch".' : 'Hôm nay bạn không có ca trong lịch. Chọn ca bạn làm, hoặc "Giờ tự chọn" nếu không theo ca nào.';
+  return '<div class="stp ' + (st.caBs ? 'ok' : '') + '"><div class="n">' + (st.caBs ? '✓' : '?') + '</div><div class="g"><b>Bạn làm ca nào?</b><small>' + sub + '</small><div class="chips mt">' +
+    L.map(z => '<button class="chip' + (st.caBs === z[0] ? ' on' : '') + '" data-cabs02="' + z[0] + '">' + z[1] + (z[0] !== 'tu' && caTT02(st.site, z[0]) ? ' <small style="opacity:.7">' + caTT02(st.site, z[0]) + '</small>' : '') + '</button>').join('') + '</div></div></div>';
+}
+(function () {
+  const O = chamSheet;
+  chamSheet = function (kind) {
+    const st = S.ck || {};
+    if (kind === 'in') {
+      const can = !coLich02() && st.site && st.img;
+      const h = O.apply(this, arguments); if (!can) return h;
+      /* chèn câu hỏi sau bước chụp ảnh (bước thứ 3 trở đi là giờ vào, vai, nút check-in) */
+      let i = -1, n = 0, p = 0; while ((p = h.indexOf('<div class="stp', p)) >= 0) { n++; if (n === 3) { i = p; break } p++ }
+      const dau = i >= 0 ? h.slice(0, i) : h, sau = i >= 0 ? h.slice(i) : '';
+      if (!st.caBs) return dau + buocCa02(st);
+      return dau + buocCa02(st) + (st.caBs === 'tu' ? sau.replace('Hôm nay bạn không có ca trong lịch · vẫn chấm được, quản lý xem', 'Giờ tự chọn · không tính đi muộn') : sau);
+    }
+    const x = SCH[C.meId + '|' + S.today]; const tu = !x || !String(x.ca || '').trim();
+    let h = O.apply(this, arguments); if (!tu) return h;
+    const a = S.att[S.today] || {}; const phut = a.in != null && st.t != null ? Math.max(0, st.t - a.in) : 0;
+    const o = '<div class="stp ' + (String(st.tuLy || '').trim() ? 'ok' : '') + '"><div class="n">' + (String(st.tuLy || '').trim() ? '✓' : '!') + '</div><div class="g"><b>Giờ tự chọn · ' + phut + ' phút (' + Math.round(phut / 6) / 10 + ' giờ)</b><small>Hôm nay bạn không theo ca nào. Ghi lý do để quản lý duyệt; duyệt xong mới tính giờ.</small>' +
+      '<label class="f" for="tuly02">Lý do (bắt buộc)</label><textarea class="i" id="tuly02" rows="2" placeholder="Ví dụ: chị Thư nhờ vào phụ gói đơn sỉ từ 14h">' + E(st.tuLy || '') + '</textarea></div></div>';
+    h = h.replace('<div class="note mt">', o + '<div class="note mt">');
+    if (!String(st.tuLy || '').trim()) h = h.replace('data-x="ck-out" ', 'data-x="ck-out" disabled ');
+    return h;
+  };
+})();
+window.__H.unshift(function (e) {
+  const b = e.target.closest && e.target.closest('[data-cabs02]'); if (!b) return;
+  const st = S.ck; const v = b.dataset.cabs02; st.caBs = v; const k = C.meId + '|' + S.today;
+  if (v === 'tu') { if (SCH[k] && SCH[k].bs02) delete SCH[k] } else SCH[k] = { site: st.site, ca: v, bs02: 1 };
+  sbody(chamSheet('in')); return false;
+});
+/* đổi cơ sở thì hỏi lại ca */
+window.__H.unshift(function (e) { const b = e.target.closest && e.target.closest('#ov [data-site]'); if (!b || !S.ck) return; const k = C.meId + '|' + S.today; if (SCH[k] && SCH[k].bs02) delete SCH[k]; S.ck.caBs = null });
+document.addEventListener('input', e => {
+  if (e.target.id !== 'tuly02' || !S.ck) return; S.ck.tuLy = e.target.value;
+  const b = document.querySelector('#ov [data-x="ck-out"]'); if (b) b.disabled = !String(S.ck.tuLy).trim() || b.dataset.khoa02 === '1';
+}, true);
+/* gửi lên máy chủ: đánh dấu ngoài lịch; giờ tự chọn thì gửi số phút xin duyệt + lý do */
+(function () {
+  const A = api;
+  api = function (a, o) {
+    try {
+      if (a === 'chamCong' && o && S.ck) {
+        if (o.kind === 'in' && S.ck.caBs) { o.ngoai = S.ck.caBs === 'tu' ? 'tu' : 'ca'; if (S.ck.caBs === 'tu') o.ca = '' }
+        if (o.kind === 'out') { const x = SCH[C.meId + '|' + S.today]; if (!x || !String(x.ca || '').trim()) { const at = S.att[S.today] || {}; const ph = at.in != null && S.ck.t != null ? Math.max(0, S.ck.t - at.in) : 0; o.bs = ph; o.ly = 'Giờ tự chọn: ' + String(S.ck.tuLy || '').trim() } }
+      }
+    } catch (er) { }
+    return A.apply(this, arguments);
+  };
+})();
+/* mở tấm check-in mới thì xóa lựa chọn cũ */
+window.__H.unshift(function (e) { const b = e.target.closest && e.target.closest('[data-x="cin"]'); if (b && S.ck) { S.ck.caBs = null; const k = C.meId + '|' + S.today; if (SCH[k] && SCH[k].bs02 && !(S.att[S.today] || {}).in) delete SCH[k] } });
+
+/* ===== 01/01 (18h): Chi tiết một ngày của nhân viên (kế toán / quản lý bấm vào dòng) =====
+   - Trước đây 2 ô ảnh là hình minh họa của bản demo, không phải ảnh thật → giờ hiện ảnh check-in / check-out thật.
+   - Chưa check-out: hiện "--:--", không hiện NaN:NaN. Ca trống (giờ tự chọn) ghi "BS" = bổ sung. */
+(function () {
+  const Q = qPerson;
+  qPerson = function (id, d) {
+    let h = Q.apply(this, arguments); const a = ATT[id + '|' + d]; if (!a) return h;
+    const imgs = [a.imgIn, a.imgOut], ten = ['Chưa có ảnh check-in', a.out == null ? 'Chưa check-out' : 'Chưa có ảnh check-out']; let i = 0;
+    h = h.replace(/<div class="shot"><svg[\s\S]*?<\/svg>/g, m => { if (i > 1) return m; const u = imgs[i], t = ten[i]; i++;
+      return u ? '<div class="shot"><a href="' + E(u) + '" target="_blank" rel="noopener"><img alt="" src="' + E(u) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></a>' : '<div class="shot"><div style="display:grid;place-items:center;height:100%;min-height:96px;font-size:12px;color:#8a7260">' + t + '</div>' });
+    return h;
+  };
+})();
+
+/* ===== 01/01 (18h): Chốt tháng có 2 ô tháng (giống app Ship) =====
+   Tháng đang chốt lương (vd. tháng '+THG()+' trong đầu tháng 1) và tháng đang chạy (tháng 1). Tháng trước đã chốt thì ghi "đã chốt". */
+(function () {
+  const K = kChot;
+  function hanTxt(m, y) { const cf = (RT.d && RT.d.cfg) || {}; const sau = new Date(y, m, 1); const t = n => n + '/' + (sau.getMonth() + 1);
+    return 'Quản lý gửi thưởng phạt trước <b>12h ngày ' + t(cf.hanQL || 6) + '</b> · kế toán gửi bảng lương trước <b>12h ngày ' + t(cf.hanKT || 8) + '</b> · trả lương <b>ngày ' + t(cf.traLuong || 10) + '</b>.' }
+  kChot = function () {
+    const h = K.apply(this, arguments);
+    const cm = +S.today.slice(5, 7), cy = +S.today.slice(0, 4), tm = +THG();
+    const truoc = tm !== cm ? tm : (cm === 1 ? 12 : cm - 1); const xongTruoc = tm === cm || !!(S.L && S.L.ok);
+    const ds = [[tm !== cm ? 'chot' : 'cu', truoc, tm !== cm ? (S.L && S.L.ok ? 'đã chốt' : 'đang chốt') : 'đã chốt'], ['chay', cm, 'đang chạy']];
+    const chon = S.kcm02 || (tm !== cm ? 'chot' : 'chay');
+    const seg = '<div class="segN sm2">' + ds.map(z => '<button class="' + (chon === z[0] ? 'on' : '') + '" data-kcm02="' + z[0] + '">Tháng ' + z[1] + ' <small style="opacity:.75;font-weight:500">· ' + z[2] + '</small></button>').join('') + '</div>';
+    if (chon === 'chot' || (chon === 'cu' && false)) return h.replace(/<div class="segN sm2"><button class="on">Tháng [^<]*<\/button><\/div>/, seg);
+    if (chon === 'chay') {
+      return '<div class="wrap qb"><div class="bctop">' + seg + '</div><div class="card"><h3>Tháng ' + cm + '/' + cy + ' đang chạy</h3><p class="sm">Chấm công, bổ sung giờ, đi muộn của tháng ' + cm + ' đang được ghi nhận. Các bước chốt tháng ' + cm + ' mở từ <b>ngày 1/' + (cm === 12 ? 1 : cm + 1) + '</b>.</p><div class="dlp mt">⏳ ' + hanTxt(cm, cy) + '</div>' +
+        (tm !== cm && !(S.L && S.L.ok) ? '<p class="sm mute mt">Tháng ' + tm + ' chưa chốt xong, bấm ô <b>Tháng ' + tm + '</b> để làm tiếp.</p>' : '') + '</div></div>';
+    }
+    return '<div class="wrap qb"><div class="bctop">' + seg + '</div><div class="card"><h3>Tháng ' + truoc + ' · đã chốt ✓</h3><p class="sm">Bảng chấm công và bảng lương tháng ' + truoc + ' đã khóa. Xem lại trong file <b>Cham cong Ban hang</b> và <b>Bang luong Ban hang</b> (trang T' + truoc + ') trên Google Drive.</p></div></div>';
+  };
+  window.__H.unshift(function (e) { const b = e.target.closest && e.target.closest('[data-kcm02]'); if (!b) return; S.kcm02 = b.dataset.kcm02; render(true); return false });
+})();
+
+/* ===== 01/01 (18h20): QUÊN CHECK-OUT (chị Trang chốt) =====
+   Nhân viên có ca đã check-in mà chưa check-out, ngày đã qua: Trang chủ hiện thẻ "Bạn quên check-out".
+   Trong 3 ngày được xin giờ ra + lý do → quản lý duyệt ở tab Duyệt → lúc đó mới tính giờ. Quá 3 ngày: ca đó 0 giờ.
+   Không ảnh hưởng chuyên cần. */
+function quenRa02() {
+  const L = []; const dy = (RT.d && RT.d.duyet) || [];
+  for (const k in ATT) { const [id, d] = k.split('|'); if (id !== C.meId || d >= S.today) continue; const a = ATT[k]; if (!a || a.in == null || a.out != null) continue;
+    const xin = dy.filter(x => x.loai === 'ra' && x.k === (a.k || k)).pop(); L.push({ k, d, a, xin, han: add(d, 3) }) }
+  return L.sort((p, q) => p.d < q.d ? 1 : -1);
+}
+function theQuenRa02() {
+  const L = quenRa02(); if (!L.length) return '';
+  return L.map(r => { const x = SCH[r.k] || {}; const ca = String(x.ca || r.a.ca || '').trim() ? 'Ca ' + caTach(x.ca || r.a.ca).join(' + ') : 'Ca bổ sung';
+    const qua = S.today > r.han;
+    if (r.xin && r.xin.st === 'cho') return '<div class="note" style="margin:10px 0">⏳ Đã xin giờ ra <b>' + hm(+r.xin.v) + '</b> cho ' + ca + ' ' + DOW[dow(r.d)] + ' ' + dd(r.d) + ' · chờ quản lý duyệt.</div>';
+    if (r.xin && r.xin.st === 'khong') return '<div class="note warn" style="margin:10px 0">Quản lý không duyệt giờ ra ' + ca + ' ' + dd(r.d) + ': ca đó không được tính giờ.</div>';
+    if (qua) return '<div class="note warn" style="margin:10px 0">Bạn quên check-out ' + ca + ' ' + DOW[dow(r.d)] + ' ' + dd(r.d) + ' và đã quá 3 ngày: ca đó không được tính giờ. Cần thì nhắn quản lý.</div>';
+    return '<div class="card" style="margin:10px 0;border-color:#F1B8A8;background:#FFF4EF"><b>⚠ Bạn quên check-out ' + ca + ' ' + DOW[dow(r.d)] + ' ' + dd(r.d) + '</b><p class="sm" style="margin:4px 0 8px">Vào lúc ' + hm(r.a.in) + '. Xin giờ ra để quản lý duyệt, duyệt xong mới tính giờ. Hạn xin: hết ngày <b>' + dd(r.han) + '</b>.</p><button class="btn o w" data-quenra02="' + r.k + '">Xin giờ ra</button></div>';
+  }).join('');
+}
+(function () {
+  const R = window.render; window.render = function () { const k = R.apply(this, arguments);
+    try { if (S.role === 'nv' && S.tab === 'home') { const h = theQuenRa02(); const w = document.querySelector('#app .wrap'); if (h && w && !w.querySelector('.qr02')) w.insertAdjacentHTML('afterbegin', '<div class="qr02">' + h + '</div>') } } catch (e) { } return k }
+})();
+window.__H.unshift(function (e) {
+  const b = e.target.closest && e.target.closest('[data-quenra02]'); if (!b) return; const k = b.dataset.quenra02; const a = ATT[k]; const [, d] = k.split('|'); const x = SCH[k] || {};
+  const sh = x.ca ? shOf(x) : null; const goi = sh && !sh.bs ? sh.e : '';
+  sheet('Xin giờ ra · ' + dd(d), '<p class="sm">Ca ngày <b>' + DOW[dow(d)] + ' ' + dd(d) + '</b> · vào lúc <b>' + hm(a.in) + '</b>' + (goi ? ' · ca hết lúc ' + goi : '') + '.</p>' +
+    '<label class="f" for="qrgio">Bạn ra về lúc mấy giờ?</label><input class="i" id="qrgio" type="time" value="' + (goi || '') + '">' +
+    '<label class="f" for="qrly">Lý do quên check-out (bắt buộc)</label><textarea class="i" id="qrly" rows="2" placeholder="Ví dụ: hết ca vội về, quên bấm check-out"></textarea>' +
+    '<button class="btn o w mt" data-x="qrgui02" data-k="' + k + '">Gửi quản lý duyệt</button><p class="sm mute mt">Quản lý có thể sửa giờ ra khi duyệt. Duyệt xong mới tính giờ vào lương.</p>');
+  return false;
+});
+window.__H.unshift(function (e) {
+  const b = e.target.closest && e.target.closest('[data-x="qrgui02"]'); if (!b) return; const k = b.dataset.k; const a = ATT[k] || {};
+  const g = ($('#qrgio') || {}).value || '', ly = (($('#qrly') || {}).value || '').trim();
+  if (!/^\d{1,2}:\d{2}$/.test(g)) { toast('Chọn giờ ra.'); return false } if (!ly) { toast('Cần ghi lý do.'); return false }
+  const v = toM(g); if (v <= a.in) { toast('Giờ ra phải sau giờ vào ' + hm(a.in) + '.'); return false }
+  b.disabled = true;
+  luu('xinGioRa', { k: a.k || k, v, ly }, 'Đã gửi quản lý duyệt').then(() => { (RT.d.duyet = RT.d.duyet || []).push({ loai: 'ra', k: a.k || k, st: 'cho', v, note: ly }); closeSheet(); render(true); napLai().catch(() => { }) }).catch(() => { b.disabled = false });
+  return false;
+});
+/* quản lý: mục "Quên check-out" trong tab Duyệt */
+function quenRaQL02() {
+  const dy = (RT.d && RT.d.duyet) || []; const L = [];
+  dy.filter(x => x.loai === 'ra').forEach(x => { const [id, d] = String(x.k).split('|'); const a = ATT[id + '|' + d] || {}; L.push({ x, id, d, a }) });
+  /* chưa xin: còn trong hạn 3 ngày thì để quản lý biết */
+  for (const k in ATT) { const [id, d] = k.split('|'); const a = ATT[k]; if (!a || a.in == null || a.out != null || d >= S.today || d < add(S.today, -35)) continue; if (L.some(r => r.id === id && r.d === d)) continue; L.push({ x: null, id, d, a }) }
+  return L.sort((p, q) => p.d < q.d ? 1 : -1);
+}
+function theQuenRaQL02() {
+  const L = quenRaQL02(); if (!L.length) return ''; const cho = L.filter(r => r.x && r.x.st === 'cho').length;
+  return '<div class="card som29"><div class="ch"><b>Quên check-out' + (cho ? ' · ' + cho + ' chờ duyệt' : '') + '</b></div><p class="hint" style="margin:0 0 6px">Nhân viên xin giờ ra trong 3 ngày. Duyệt thì ghi giờ ra và tính giờ; không duyệt hoặc không xin thì ca đó 0 giờ.</p>' +
+    L.slice(0, 30).map(r => { const p = P(r.id) || { name: r.id }; const xca = SCH[r.id + '|' + r.d] || {}; const ca = String(xca.ca || r.a.ca || '').trim() ? 'Ca ' + caTach(xca.ca || r.a.ca).join(' + ') : 'Ca bổ sung';
+      const dau = '<div class="som29r"><div class="g"><b>' + E(p.name) + '</b><small>' + DOW[dow(r.d)] + ' ' + dd(r.d) + ' · ' + ca + ' · vào ' + hm(r.a.in) + '</small>';
+      if (!r.x) return dau + '<small class="mute">' + (S.today > add(r.d, 3) ? 'Không xin giờ ra · quá hạn, ca 0 giờ' : 'Chưa xin giờ ra (hạn ' + dd(add(r.d, 3)) + ')') + '</small></div></div>';
+      if (r.x.st !== 'cho') return dau + '<small>' + E(r.x.note || '') + '</small></div><small class="ok29">' + (r.x.st === 'ok' ? '✓ Đã duyệt giờ ra ' + hm(+r.x.v) : '✕ Không duyệt') + '</small></div>';
+      return dau + '<small>Xin ra lúc <b>' + hm(+r.x.v) + '</b> · ' + E(r.x.note || '') + '</small></div><div class="chips"><input class="i" type="time" id="qrv_' + r.id + '_' + r.d + '" value="' + hm(+r.x.v) + '" style="max-width:120px;margin:0"><button class="chip on" data-qrok02="' + r.x.k + '">Duyệt</button><button class="chip" data-qrko02="' + r.x.k + '">Không duyệt</button></div></div>';
+    }).join('') + '</div>';
+}
+(function () { const q = qDuyet; qDuyet = function () { let h = q.apply(this, arguments); try { const c = theQuenRaQL02(); if (c) { const i = h.indexOf('<div class="card'); h = i < 0 ? h + c : h.slice(0, i) + c + h.slice(i) } } catch (e) { } return h } })();
+window.__H.unshift(function (e) {
+  const b = e.target.closest && e.target.closest('[data-qrok02],[data-qrko02]'); if (!b) return; const k = b.dataset.qrok02 || b.dataset.qrko02; const ok = !!b.dataset.qrok02;
+  const [id, d] = String(k).split('|'); const inp = document.getElementById('qrv_' + id + '_' + d); const v = inp && inp.value ? toM(inp.value) : 0;
+  const x = ((RT.d && RT.d.duyet) || []).find(z => z.loai === 'ra' && z.k === k); const a = ATT[id + '|' + d] || {};
+  if (ok && !(v > a.in)) { toast('Giờ ra phải sau giờ vào ' + hm(a.in) + '.'); return false }
+  luu('duyet', { loai: 'ra', k, id, d, ca: a.ca || '', phut: ok ? v - a.in : 0, st: ok ? 'ok' : 'khong', v: ok ? v : (x ? +x.v : 0), note: x ? x.note : '' }, ok ? 'Đã duyệt giờ ra' : 'Đã không duyệt').then(() => { if (x) { x.st = ok ? 'ok' : 'khong'; if (ok) x.v = v } if (ok && ATT[id + '|' + d]) ATT[id + '|' + d].out = v; render(true); napLai().catch(() => { }) }).catch(() => { });
+  return false;
+});
+
+/* ===== 01/01 (18h20): nhân viên xem lại các tháng cũ (ngoài 3 tháng đang hiện) — lấy từ máy chủ ===== */
+function thangCu02() { const ms = M3(); const cu = ms[0]; let y = yOf(cu), m = cu; const L = []; for (let i = 0; i < 12; i++) { m--; if (m < 1) { m = 12; y-- } L.push(y + '-' + pad(m)) } return L }
+window.__H.unshift(function (e) {
+  const b = e.target.closest && e.target.closest('[data-x="oldm"]'); if (!b || S.role !== 'nv') return;
+  sheet('Các tháng cũ hơn', '<div class="card">' + thangCu02().map(k => '<button class="row" data-kqm02="' + k + '"><span class="g"><b>Tháng ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</b></span>›</button>').join('') + '</div>');
+  return false;
+});
+window.__H.unshift(function (e) {
+  const b = e.target.closest && e.target.closest('[data-kqm02]'); if (!b) return; const m = b.dataset.kqm02; const t = 'Kết quả tháng ' + (+m.slice(5)) + '/' + m.slice(0, 4);
+  sheet(t, '<p class="sm mute" style="text-align:center;padding:20px 0">Đang tải…</p>');
+  api('ketQuaThang', { m }).then(j => {
+    if (!document.querySelector('#ov') ) return;
+    const L = j.ds || []; if (!L.length) { sbody('<div class="note">Tháng này bạn chưa có dữ liệu chấm công trong app.</div>'); return }
+    const phut = L.reduce((s, r) => s + (+r.phut || 0) + (+r.bs || 0) + (+r.le || 0), 0), muon = L.filter(r => r.muon > 0).length;
+    let h = '<div class="g3"><div class="vin"><small>Số ca</small><b>' + L.length + '</b></div><div class="vca"><small>Giờ làm</small><b>' + Math.round(phut / 6) / 10 + '</b></div><div class="vout"><small>Đi muộn</small><b>' + muon + '</b></div></div>';
+    if (j.bl) h += '<div class="card mt"><div class="pg"><span>Lương theo giờ</span><b>' + vnd(j.bl.luongGio) + '</b></div>' + (j.bl.thuong ? '<div class="pg"><span>Thưởng</span><b>+' + vnd(j.bl.thuong) + '</b></div>' : '') + (j.bl.phat ? '<div class="pg"><span>Phạt</span><b>−' + vnd(j.bl.phat) + '</b></div>' : '') + '<div class="pg"><span><b>Thực nhận</b></span><b>' + vnd(j.bl.tong) + '</b></div></div>';
+    else h += '<p class="sm mute mt">Tháng này chưa khóa bảng lương nên chưa hiện số tiền.</p>';
+    h += '<div class="card mt">' + L.map(r => '<div class="pg"><span>' + DOW[dow(r.d)] + ' ' + dd(r.d) + ' · ' + (String(r.ca || '').trim() ? 'Ca ' + caTach(r.ca).join(' + ') : 'Ca bổ sung') + '<br><small class="mute">' + r.vao + '–' + (r.ra || '--:--') + (r.muon > 0 ? ' · muộn ' + r.muon + 'p' : '') + (r.ghi ? ' · ' + E(r.ghi) : '') + '</small></span><b>' + Math.round(((+r.phut || 0) + (+r.bs || 0) + (+r.le || 0)) / 6) / 10 + 'h</b></div>').join('') + '</div>';
+    sbody(h);
+  }).catch(er => { sbody('<div class="note warn">Chưa tải được (' + E((er && er.err) || 'mất mạng') + '). Thử lại sau.</div>') });
+  return false;
+});
+
 /* 27/12: tháng đang chốt và hạn theo Cài đặt (thay cho số cố định của bản chạy thử) */
 /* Kỳ đang chốt: đến hết ngày trả lương (Cài đặt NGAY_TRA_LUONG) vẫn là tháng trước, sau đó là tháng này */
 function KYM(t){t=t||((typeof S!=='undefined'&&S.today)||new Date().toISOString().slice(0,10));var c=(typeof RT!=='undefined'&&RT.d&&RT.d.cfg)||{};var tra=+c.traLuong||10;var y=+t.slice(0,4),m=+t.slice(5,7);if(+t.slice(8,10)<=tra){m--;if(m<1){m=12;y--}}return y+'-'+(m<10?'0':'')+m}
@@ -6102,6 +6308,6 @@ function bsCho28(){try{return bsAll().filter(r=>r.id===C.meId&&!r.dec).length}ca
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update().catch(function(){})})}).catch(function(){});
 /* 28/12: mở app luôn chạy bản code mới nhất. Bản trên máy khác bản trên mạng thì tải lại 1 lần */
-window.APPV='1d6521c59f';
+window.APPV='101b0e3b4d';
 function kiemBan(){if(navigator.onLine===false)return;fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/const V = '[a-z]+-([^']+)'/);if(!m||m[1]===APPV)return;var k='jrl_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}Promise.all(['./index.html','./config.js'].map(function(u){return fetch(u,{cache:'reload'}).catch(function(){})})).then(function(){return navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(function(r){return r&&r.update()})}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
 kiemBan();document.addEventListener('visibilitychange',function(){if(!document.hidden)kiemBan()});</script></body></html>
