@@ -1,6 +1,6 @@
 /* Vỏ app (28/12): mở ngay bằng bản đã lưu trên máy (nhanh như app thường), đồng thời lấy bản mới ở nền.
    Trang tự so phiên bản với sw.js trên mạng: có bản mới thì tải lại đúng 1 lần. Mất mạng vẫn mở được. */
-const V = 'jbh-a527d0f7e6';
+const V = 'jbh-c62b8ec56d';
 const CORE = ['./', './index.html', './config.js', './manifest.json', './icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => fetch(new Request(u, { cache: 'reload' })).then(r => r.ok ? c.put(u, r) : null).catch(() => null))))) });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())) });

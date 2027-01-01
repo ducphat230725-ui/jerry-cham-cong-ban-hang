@@ -200,7 +200,7 @@ function doPost(e) {
       if (!u) return json_({ ok: false, code: 'DN-04', err: LOI['DN-04'] });
     }
     const lock = LockService.getScriptLock();
-    const ghi = !['khoiDong', 'ping', 'danhSach', 'veTuyenShip', 'baoLoi', 'ketQuaThang'].includes(o.a);
+    const ghi = !['khoiDong', 'ping', 'danhSach', 'veTuyenShip', 'baoLoi', 'ketQuaThang', 'baoCaoNam'].includes(o.a);
     if (ghi) lock.waitLock(20000);
     try { return json_(Object.assign({ ok: true }, f(o, u) || {})); }
     finally { if (ghi) lock.releaseLock(); _RC = null; }
@@ -223,7 +223,7 @@ const API = {
   chotThang: chotThang_, ldDuyet: ldDuyet_, veTuyenShip: veTuyenShip_, lixiCfg: lixiCfg_, lixiBoc: lixiBoc_,
   /* 01/01: app báo lỗi hiển thị → ghi trang Nhật ký để tìm nguyên nhân */
   baoLoi: (o, u) => { nk_(u.id, 'LỖI APP', String(o.t || '').slice(0, 1500)); return {}; },
-  xinGioRa: xinGioRa_, ketQuaThang: ketQuaThang_
+  xinGioRa: xinGioRa_, ketQuaThang: ketQuaThang_, baoCaoNam: baoCaoNam_
 };
 
 /* ===================== TIỆN ÍCH SHEET ===================== */
@@ -975,6 +975,24 @@ function xinGioRa_(o, u) {
   const ly = String(o.ly || '').trim(); if (!ly) return { ok: false, err: 'Cần ghi lý do.' };
   upsert_(SHEETS.DUYET, x => x['Loại'] === 'ra' && x['Mã dòng'] === o.k, { 'Loại': 'ra', 'Mã dòng': o.k, 'Mã NV': u.id, 'Ngày': d, 'Ca': cc['Ca'] || '', 'Số phút': v - vao, 'Quyết định': 'cho', 'Giá trị': v, 'Ghi chú': ly, 'Người duyệt': '', 'Lúc': now_() });
   return {};
+}
+/* 02/01: báo cáo Cả năm (quản lý, kế toán, lãnh đạo): 12 tháng của một năm chọn, lấy thẳng từ trang Chấm công.
+   Lương: tháng đã khóa lấy bảng lương; tháng chưa khóa tạm tính = giờ × lương giờ. */
+function baoCaoNam_(o, u) {
+  if (u.vai === 'nv') return { ok: false, err: 'Chỉ quản lý, kế toán xem báo cáo năm.' };
+  const y = +o.y || +today_().slice(0, 4); const NV = {}; rows_(SHEETS.NV).forEach(r => NV[r['Mã']] = r); const ch = chotState_();
+  const T = [], P = {};
+  for (let k = 1; k <= 12; k++) {
+    const m = y + '-' + ('0' + k).slice(-2); if (m > today_().slice(0, 7)) { T.push({ k, chua: 1 }); continue; }
+    const L = ccThang_(m); const c = ch[m] || {}; let bl = null; if (c.ok || c.khoa) { try { bl = {}; bangLuong_(m).forEach(x => bl[x.id] = +x.tong || 0); } catch (e) { bl = null; } }
+    const ids = {}; let n = 0, h = 0, bs = 0, l = 0, lm = 0, lg = 0, ph = 0;
+    const tien = r => { const nv = NV[r.id] || {}; const p = (+r.phut || 0) + (+r.bs || 0) + (+r.phutLe || 0); const rg = +nv['Lương giờ'] || 0; if (rg) return Math.round(p / 60 * rg); const lt = +nv['Lương tháng'] || 0; return lt ? Math.round(lt / (+cfg_('NGAY_CONG_CHUAN', 26) || 26)) : 0; }; /* Bếp FULL: lương tháng chia ngày công */
+    L.forEach(r => { const p = (+r.phut || 0) + (+r.bs || 0) + (+r.phutLe || 0); ids[r.id] = 1; n++; h += p; bs += +r.bs || 0; if (r.muon > 0) { l++; lm += +r.muon } ph += +r.phatMuon || 0;
+      const q = P[r.id] = P[r.id] || { id: r.id, name: r.ten, th: {}, n: 0, h: 0, bs: 0, l: 0, lm: 0, tn: 0 }; q.th[k] = 1; q.n++; q.h += p; q.bs += +r.bs || 0; if (r.muon > 0) { q.l++; q.lm += +r.muon } if (!bl) q.tn += tien(r); });
+    if (bl) { Object.keys(bl).forEach(id => { lg += bl[id]; if (P[id]) P[id].tn += bl[id]; }); } else lg = L.reduce((t, r) => t + tien(r), 0);
+    T.push({ k, ns: Object.keys(ids).length, n, h: Math.round(h / 6) / 10, bs, l, lm, lg, ph, khoa: !!bl });
+  }
+  return { y, thang: T, nguoi: Object.keys(P).map(id => Object.assign(P[id], { th: Object.keys(P[id].th).length, h: Math.round(P[id].h / 6) / 10 })) };
 }
 /* 01/01: kết quả một tháng cũ của một nhân viên (nhân viên chỉ xem của mình) */
 function ketQuaThang_(o, u) {

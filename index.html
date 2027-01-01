@@ -1309,6 +1309,7 @@ body::before{display:none!important}
 .lgr .vai3 .vai svg{width:24px!important;height:24px!important;color:#3E2216!important}
 .lgr .vai3 .vai[aria-pressed="true"]{box-shadow:none!important}
 .lgr .vai3 .vai[aria-pressed="true"] svg{color:#2B1A10!important}
+.lgr .nhan{font-size:13px!important;font-weight:600!important;margin-bottom:10px!important}
 </style></head><body><div id="app"></div><script src="config.js"></script><script>if(/(^|[?&#])demo/.test((location.search||"").slice(1)+"&"+(location.hash||"").slice(1)))document.write('<script src="demo.js"><\/script>')</script><script>window.__H=[];window.addEventListener('click',function(e){for(var i=0;i<__H.length;i++){if(__H[i](e)===false){e.stopImmediatePropagation();e.preventDefault();return}}},true);
 function yOf(m){var t=(typeof S!=='undefined'&&S.today)||new Date().toISOString().slice(0,10);var y=+t.slice(0,4),c=+t.slice(5,7);return m>c?y-1:y}
 function M3(){var t=(typeof S!=='undefined'&&S.today)||new Date().toISOString().slice(0,10);var c=+t.slice(5,7);return [c-2,c-1,c].map(function(x){return x<1?x+12:x})}
@@ -2319,7 +2320,7 @@ function luongOf(id,m){const s=pst(id,m);if(window.API_READY&&!s.n&&!s.h)return{
  const chuaHet=S.today&&m===+S.today.slice(5,7); /* tháng đang chạy: thưởng chỉ là dự kiến, hết tháng mới gợi ý cộng vào lương */const ai=chuaHet?{cc:0,caA:0,gl:0}:{cc:chuyen?100000:0,caA:caAm,gl:gm};const g=k=>c[k]!=null?c[k]:(ai[k]||0);const gio=Math.round(s.h*RATE[id]);const bs=Math.round(s.bs/60*RATE[id]);const thAI=g('cc')+g('caA')+g('gl');const thQL=(c.vs||0)+(c.td||0)+(c.ds||0)+(c.khac||0);const ph=(c.phat!=null?c.phat:lateAll().filter(r=>r.id===id&&+r.day.split('-')[1]===m&&r.dec&&r.dec.st!=='mien').reduce((t,r)=>t+ +r.dec.v,0));
  return{s,gio:gio-bs,bs,thAI,thQL,ph,tong:gio+thAI+thQL-ph}}
 function qBC(){const m=S.kmon===6?12:S.kmon;const nam=S.q.bmode===1;
- let h='<div class="wrap" style="padding-top:12px"><div class="bctop">'+segY('qbmode',S.q.bmode,['Theo tháng','Cả năm'])+(nam?'<span class="mdd">Năm 2026</span>':'<select class="mdd" id="qmdd" aria-label="Chọn tháng">'+[12,11,10,9,8].map(k=>'<option value="'+k+'" '+(k===m?'selected':'')+'>Tháng '+k+'/'+yOf(k)+'</option>').join('')+'</select>')+'</div>';
+ let h='<div class="wrap" style="padding-top:12px"><div class="bctop">'+segY('qbmode',S.q.bmode,['Theo tháng','Cả năm'])+(nam?namSel04():'<select class="mdd" id="qmdd" aria-label="Chọn tháng">'+[12,11,10,9,8].map(k=>'<option value="'+k+'" '+(k===m?'selected':'')+'>Tháng '+k+'/'+yOf(k)+'</option>').join('')+'</select>')+'</div>';
  if(nam)return h+qNam()+'</div>';
  const ST=C.staff.map(p=>({p,L:luongOf(p.id,m)}));const N=ST.reduce((t,x)=>t+x.L.s.n,0),H=Math.round(ST.reduce((t,x)=>t+x.L.s.h,0)),Lt=ST.reduce((t,x)=>t+x.L.s.late,0),LM=ST.reduce((t,x)=>t+x.L.s.lateMin,0),V=Math.round(ST.reduce((t,x)=>t+x.L.s.viec,0)/ST.length),BS=ST.reduce((t,x)=>t+x.L.s.bs,0),EA=ST.reduce((t,x)=>t+x.L.s.early,0);
  const tot=ST.reduce((t,x)=>t+x.L.tong,0);const pm0=m===1?12:m-1;const prev=C.staff.reduce((t,p)=>{try{return t+((luongOf(p.id,pm0)||{}).tong||0)}catch(e){return t}},0);const pc=prev>0&&tot>0&&m!==+String(S.today||'').slice(5,7)?Math.round((tot-prev)/prev*100):null; /* 02/01: chỉ so khi cả 2 tháng có dữ liệu thật và tháng đã hết */
@@ -2359,7 +2360,7 @@ const aiBtn=(id,warn)=>'<button class="aib" data-qai="'+id+'" aria-label="AI đ�
 S.q.open={nv:1,chot:1};S.q.lp={};S.q.met='tn';S.q.met12='luong';S.q.metY='tn';S.q.bmode=0;S.q.conv={};S.q.lpp=1;
 if(![10,11,12].includes(S.kmon))S.kmon=12;
 function acc(k,t,body,sub){const open=!!S.q.open[k];return '<div class="card acq"><button class="acqh" data-qacc="'+k+'"><span class="g"><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><span class="tri">'+(open?'▲':'▼')+'</span></button>'+(open?'<div class="acqb">'+body+'</div>':'')+'</div>'}
-function bctop(){const nam=S.q.bmode===1;return '<div class="bctop"><div class="segN sm2">'+['Theo tháng','Cả năm'].map((x,i)=>'<button class="'+(S.q.bmode===i?'on':'')+'" data-qbmode="'+i+'">'+x+'</button>').join('')+'</div>'+(nam?'<span class="mdd">Năm 2026</span>':'<select class="sel1 mdd" id="qmdd" aria-label="Chọn tháng">'+M3().slice().reverse().map(k=>'<option value="'+k+'" '+(k===S.kmon?'selected':'')+'>Tháng '+k+'/'+yOf(k)+'</option>').join('')+'</select>')+'</div>'}
+function bctop(){const nam=S.q.bmode===1;return '<div class="bctop"><div class="segN sm2">'+['Theo tháng','Cả năm'].map((x,i)=>'<button class="'+(S.q.bmode===i?'on':'')+'" data-qbmode="'+i+'">'+x+'</button>').join('')+'</div>'+(nam?namSel04():'<select class="sel1 mdd" id="qmdd" aria-label="Chọn tháng">'+M3().slice().reverse().map(k=>'<option value="'+k+'" '+(k===S.kmon?'selected':'')+'>Tháng '+k+'/'+yOf(k)+'</option>').join('')+'</select>')+'</div>'}
 function lpBox(L,id,m){const s=L.s;const nm=lateAll().filter(r=>r.id===id&&+r.day.split('-')[1]===m&&r.dec&&r.dec.st!=='mien').length;
  return '<div class="lpd"><div class="li2"><span>Lương theo giờ<small> · '+s.h+' giờ · '+(RATE[id]/1000)+'k/giờ</small></span><b>'+vnd(L.gio)+'</b></div><div class="li2"><span>Bổ sung giờ<small> · '+s.bs+'p đã duyệt</small></span><b>'+vnd(L.bs)+'</b></div><div class="li2"><span>Thưởng<small> · app tính '+vnd(L.thAI)+' · QL chốt '+vnd(L.thQL)+'</small></span><b>'+vnd(L.thAI+L.thQL)+'</b></div><div class="li2"><span>Phạt<small> · '+nm+' lần muộn bị trừ</small></span><b class="'+(L.ph?'red':'')+'">'+(L.ph?'−':'')+vnd(L.ph)+'</b></div><div class="li2 tt"><span>Tạm tính</span><b>'+vnd(L.tong)+'</b></div><button class="lnk2" data-qpp="'+id+'">Xem chi tiết '+E(P(id).name)+' ›</button></div>'}
 function qBC4(){const m=S.kmon;if(S.q.bmode===1)return '<div class="wrap qb">'+bctop()+qNam()+'</div>';
@@ -6250,12 +6251,12 @@ function quenRa02() {
 }
 function theQuenRa02() {
   const L = quenRa02(); if (!L.length) return '';
-  return L.map(r => { const x = SCH[r.k] || {}; const ca = String(x.ca || r.a.ca || '').trim() ? 'Ca ' + caTach(x.ca || r.a.ca).join(' + ') : 'Ca bổ sung';
+  return L.map(r => { const x = SCH[r.k] || {}; const ca = String(x.ca || r.a.ca || '').trim() ? 'Ca ' + caTach(x.ca || r.a.ca).join(' + ') : 'Giờ tự chọn';
     const qua = S.today > r.han;
-    if (r.xin && r.xin.st === 'cho') return '<div class="note" style="margin:10px 0">⏳ Đã xin giờ ra <b>' + hm(+r.xin.v) + '</b> cho ' + ca + ' ' + DOW[dow(r.d)] + ' ' + dd(r.d) + ' · chờ quản lý duyệt.</div>';
-    if (r.xin && r.xin.st === 'khong') return '<div class="note warn" style="margin:10px 0">Quản lý không duyệt giờ ra ' + ca + ' ' + dd(r.d) + ': ca đó không được tính giờ.</div>';
-    if (qua) return '<div class="note warn" style="margin:10px 0">Bạn quên check-out ' + ca + ' ' + DOW[dow(r.d)] + ' ' + dd(r.d) + ' và đã quá 3 ngày: ca đó không được tính giờ. Cần thì nhắn quản lý.</div>';
-    return '<div class="card" style="margin:10px 0;border-color:#F1B8A8;background:#FFF4EF"><b>⚠ Bạn quên check-out ' + ca + ' ' + DOW[dow(r.d)] + ' ' + dd(r.d) + '</b><p class="sm" style="margin:4px 0 8px">Vào lúc ' + hm(r.a.in) + '. Xin giờ ra để quản lý duyệt, duyệt xong mới tính giờ. Hạn xin: hết ngày <b>' + dd(r.han) + '</b>.</p><button class="btn o w" data-quenra02="' + r.k + '">Xin giờ ra</button></div>';
+    if (r.xin && r.xin.st === 'cho') return '<div class="note" style="margin:10px 0;background:#FDE7EE;border:1.5px solid #F2A7BC;color:#8E1F47;border-radius:14px;padding:10px 12px">⏳ Đã xin giờ ra <b>' + hm(+r.xin.v) + '</b> cho ' + ca + ' ' + DOW[dow(r.d)] + ' ' + dd(r.d) + ' · chờ quản lý duyệt.</div>';
+    if (r.xin && r.xin.st === 'khong') return S.today > add(r.han, 3) ? '' : '<div class="note" style="margin:10px 0;background:#FDE7EE;border:1.5px solid #F2A7BC;color:#8E1F47;border-radius:14px;padding:10px 12px">Quản lý không duyệt giờ ra ' + ca + ' ' + dd(r.d) + ': ca đó không được tính giờ.</div>';
+    if (qua) return S.today > add(r.han, 3) ? '' : '<div class="note" style="margin:10px 0;background:#FDE7EE;border:1.5px solid #F2A7BC;color:#8E1F47;border-radius:14px;padding:10px 12px">Bạn quên check-out ' + ca + ' ' + DOW[dow(r.d)] + ' ' + dd(r.d) + ' và đã quá 3 ngày: ca đó không được tính giờ. Cần thì nhắn quản lý.</div>';
+    return '<div class="card" style="margin:10px 0;border:1.5px solid #F2A7BC;background:#FDE7EE"><b style="color:#B0245A">⚠ Bạn quên check-out ' + ca + ' ' + DOW[dow(r.d)] + ' ' + dd(r.d) + '</b><p class="sm" style="margin:4px 0 8px">Vào lúc ' + hm(r.a.in) + '. Xin giờ ra để quản lý duyệt, duyệt xong mới tính giờ. Hạn xin: hết ngày <b>' + dd(r.han) + '</b>.</p><button class="btn o w" data-quenra02="' + r.k + '">Xin giờ ra</button></div>';
   }).join('');
 }
 (function () {
@@ -6619,6 +6620,31 @@ function nsInfo04(m) { const o = { badge: '', moi: 0, coCa: 0, nghi: 0, cs: '' }
   o.cs = [d ? d + ' ĐVN' : '', t ? t + ' Trại Cá' : '', ca2 ? ca2 + ' cả 2 nơi' : ''].filter(Boolean).join(' · ') || '0 người';
 } catch (e) { } return o }
 
+/* 02/01: Báo cáo → Cả năm: chọn năm (từ năm bắt đầu dùng app đến năm nay), số liệu lấy từ máy chủ (trang Chấm công), không dùng số mẫu */
+(function () { if (typeof qNam !== 'function') return; qNam = function () {
+  const yNow = +String(S.today || '').slice(0, 4) || new Date().getFullYear(); const y0 = +String(window.THANG_DAU02 || '').slice(0, 4) || yNow; const y = S.q.nam04 || yNow;
+  let ys = []; for (let k = Math.min(y0, yNow); k <= yNow; k++) ys.push(k); if (ys.indexOf(y) < 0) ys.push(y);
+  let h = '';
+  const D = (S.q.namD04 || {})[y];
+  if (!D) { if (!S.q.namDang04) { S.q.namDang04 = y; api('baoCaoNam', { y }).then(j => { (S.q.namD04 = S.q.namD04 || {})[y] = j; S.q.namDang04 = 0; render(true) }).catch(e => { S.q.namDang04 = 0; S.q.namLoi04 = (e && e.err) || 'mất mạng'; render(true) }) }
+    return h + (S.q.namLoi04 ? '<div class="note warn">Chưa tải được báo cáo năm ' + y + ' (' + E(S.q.namLoi04) + '). <button class="lnk" data-nam04="' + y + '">Thử lại</button></div>' : '<div class="card"><p class="sm mute" style="text-align:center;padding:16px 0">Đang tải báo cáo năm ' + y + '…</p></div>') }
+  const R = D.thang; const co = R.filter(r => !r.chua && r.n); const T = co.reduce((t, r) => t + r.lg, 0), HH = Math.round(co.reduce((t, r) => t + r.h, 0)), N = co.reduce((t, r) => t + r.n, 0), BS = co.reduce((t, r) => t + r.bs, 0), LL = co.reduce((t, r) => t + r.l, 0), PH = co.reduce((t, r) => t + (r.ph || 0), 0);
+  const mx = Math.max(1, ...R.map(r => r.lg || 0)); const cur = y === yNow ? +S.today.slice(5, 7) : 0; const trr = v => typeof tr === 'function' ? tr(v) : vnd(v);
+  h += '<div class="yr"><div class="yrh"><span>TỔNG LƯƠNG NĂM ' + y + '</span><span class="ych">' + (co.length ? co.length + ' tháng có dữ liệu' : 'chưa có dữ liệu') + '</span></div><div class="yrb"><b>' + trr(T) + '</b><small>tháng đã khóa lấy bảng lương · tháng chưa khóa tạm tính theo giờ</small></div><div class="yr3"><div><b>' + HH.toLocaleString('vi-VN') + '</b><small>giờ làm</small></div><div><b>' + N + '</b><small>ca</small></div><div><b style="color:#F5A99E">' + trr(PH) + '</b><small>phạt đi muộn</small></div></div>' +
+    '<div class="yrc">' + R.map(r => '<button data-qym="' + r.k + '" aria-label="Tháng ' + r.k + '"><small>' + (r.lg ? Math.round(r.lg / 1e6 * 10) / 10 : '') + '</small><i style="height:' + Math.round((r.lg || 0) / mx * 54) + 'px;background:' + (r.k === cur ? '#F2C14E' : '#A78C79') + '"></i><span>T' + r.k + '</span></button>').join('') + '</div><p>Cột = lương từng tháng (triệu)</p></div>';
+  h += '<div class="g4x"><div><b>' + HH.toLocaleString('vi-VN') + '</b><small>tổng giờ</small></div><div><b>' + N + '</b><small>tổng ca</small></div><div><b>' + BS.toLocaleString('vi-VN') + 'p</b><small>bổ sung</small></div><div><b class="red">' + LL + ' lần</b><small>đi muộn</small></div></div>';
+  h += '<div class="card mt"><h3>12 tháng năm ' + y + '</h3><div class="scroll"><table class="tg3 nc yt"><thead><tr><th class="c1">Tháng</th><th>Người</th><th>Ca</th><th>Giờ</th><th>Bổ sung<br>p</th><th>Muộn<br>lần·p</th><th>Lương</th></tr></thead><tbody>' +
+    R.map(r => r.chua || !r.n ? '<tr><td class="c1"><b>T' + r.k + '</b></td><td colspan="6" class="mute" style="text-align:center">' + (r.chua ? 'chưa tới' : 'chưa có dữ liệu') + '</td></tr>' : '<tr class="' + (r.k === cur ? 'tdy' : '') + '"><td class="c1"><b>T' + r.k + '</b>' + (r.khoa ? ' 🔒' : '') + '</td><td>' + r.ns + '</td><td>' + r.n + '</td><td>' + r.h + '</td><td>' + r.bs + '</td><td class="red">' + r.l + '·' + r.lm + '</td><td><b>' + trr(r.lg) + '</b></td></tr>').join('') + '</tbody></table></div><p class="sm mute mt">🔒 tháng đã khóa, lương lấy từ bảng lương.</p></div>';
+  const P = (D.nguoi || []).slice().sort((a, b) => b.h - a.h);
+  h += '<div class="card mt"><h3>Từng người · năm ' + y + '</h3>' + (P.length ? '<div class="scroll"><table class="tg3 nc"><thead><tr><th class="c1">Người</th><th>Tháng</th><th>Ca</th><th>Giờ</th><th>Muộn</th><th>Lương</th></tr></thead><tbody>' + P.map(x => '<tr><td class="c1"><b>' + E(x.name) + '</b></td><td>' + x.th + '</td><td>' + x.n + '</td><td>' + x.h + '</td><td class="red">' + x.l + '</td><td><b>' + trr(x.tn) + '</b></td></tr>').join('') + '</tbody></table></div>' : '<p class="sm mute">Chưa có dữ liệu.</p>') + '</div>';
+  return h } })();
+window.__H.unshift(function (e) { const b = e.target.closest && e.target.closest('[data-nam04]'); if (!b) return; S.q.nam04 = +b.dataset.nam04; S.q.namLoi04 = ''; if (S.q.namD04 && b.classList.contains('lnk')) delete S.q.namD04[S.q.nam04]; render(true); return false });
+
+/* 02/01: ô vàng ở Cả năm là ô chọn năm */
+function namDS04() { const yNow = +String(S.today || '').slice(0, 4) || new Date().getFullYear(); const y0 = +String(window.THANG_DAU02 || '').slice(0, 4) || yNow; const L = []; for (let k = Math.min(y0, yNow); k <= yNow; k++) L.push(k); return L.reverse() }
+function namSel04() { const y = S.q.nam04 || +String(S.today || '').slice(0, 4); return '<select class="sel1 mdd" id="namdd04" aria-label="Chọn năm">' + namDS04().map(k => '<option value="' + k + '"' + (k === y ? ' selected' : '') + '>Năm ' + k + '</option>').join('') + '</select>' }
+document.addEventListener('change', e => { if (e.target && e.target.id === 'namdd04') { S.q.nam04 = +e.target.value; S.q.namLoi04 = ''; render(true) } });
+
 /* 27/12: tháng đang chốt và hạn theo Cài đặt (thay cho số cố định của bản chạy thử) */
 /* Kỳ đang chốt: đến hết ngày trả lương (Cài đặt NGAY_TRA_LUONG) vẫn là tháng trước, sau đó là tháng này */
 function KYM(t){t=t||((typeof S!=='undefined'&&S.today)||new Date().toISOString().slice(0,10));var c=(typeof RT!=='undefined'&&RT.d&&RT.d.cfg)||{};var tra=+c.traLuong||10;var y=+t.slice(0,4),m=+t.slice(5,7);if(+t.slice(8,10)<=tra){m--;if(m<1){m=12;y--}}return y+'-'+(m<10?'0':'')+m}
@@ -6633,6 +6659,6 @@ function bsCho28(){try{return bsAll().filter(r=>r.id===C.meId&&!r.dec).length}ca
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update().catch(function(){})})}).catch(function(){});
 /* 28/12: mở app luôn chạy bản code mới nhất. Bản trên máy khác bản trên mạng thì tải lại 1 lần */
-window.APPV='a527d0f7e6';
+window.APPV='c62b8ec56d';
 function kiemBan(){if(navigator.onLine===false)return;fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/const V = '[a-z]+-([^']+)'/);if(!m||m[1]===APPV)return;var k='jrl_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}Promise.all(['./index.html','./config.js'].map(function(u){return fetch(u,{cache:'reload'}).catch(function(){})})).then(function(){return navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(function(r){return r&&r.update()})}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
 kiemBan();document.addEventListener('visibilitychange',function(){if(!document.hidden)kiemBan()});</script></body></html>
