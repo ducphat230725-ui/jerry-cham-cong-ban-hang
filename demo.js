@@ -505,9 +505,9 @@ function khoiDong_(o, u) {
   const BGS = {}; rows_(SHEETS.BG).forEach(r => { if (r['Nháp'] !== 'x') BGS[r['Ngày'] + '|' + r['Cơ sở'] + '|' + r['Ca']] = 1; }); const nowM = toM_(hm_());
   const att = rows_(SHEETS.CC).filter(r => inR(r['Ngày']) && (u.vai !== 'nv' || r['Mã NV'] === u.id || r['Ngày'] === t)).map(r => ({
     k: r['Mã dòng'], id: r['Mã NV'], d: r['Ngày'], site: r['Cơ sở'], ca: r['Ca'], vai: r['Vai'], in: r['Giờ vào'] ? toM_(hmCell_(r['Giờ vào'])) : null, out: r['Giờ ra'] ? toM_(hmCell_(r['Giờ ra'])) : null,
-    late: +r['Muộn (phút)'] || 0, early: +r['Sớm (phút)'] || 0, imgIn: r['Ảnh vào'], imgOut: r['Ảnh ra'], bs: +r['Xin bổ sung (phút)'] || 0, ly: r['Lý do bổ sung'], som: +r['Về sớm (phút)'] || 0, lySom: str_(r['Lý do về sớm']), imgBs: str_(r['Ảnh bổ sung']), vt: r['Vị trí chụp'], ai: [r['Cảnh báo'], thieuBG_(r, BGS, t, nowM) ? 'Thiếu bàn giao' : '', aiTT_(r)].filter(Boolean).join(' · ')
+    late: +r['Muộn (phút)'] || 0, early: +r['Sớm (phút)'] || 0, imgIn: r['Ảnh vào'], imgOut: r['Ảnh ra'], aiVt: str_(r['AI vị trí']), ht: (str_(r['Ghi chú']).match(/Hỗ trợ ca ([A-Z])/) || [])[1] || '', bs: +r['Xin bổ sung (phút)'] || 0, ly: r['Lý do bổ sung'], som: +r['Về sớm (phút)'] || 0, lySom: str_(r['Lý do về sớm']), imgBs: str_(r['Ảnh bổ sung']), vt: r['Vị trí chụp'], ai: [r['Cảnh báo'], thieuBG_(r, BGS, t, nowM) ? 'Thiếu bàn giao' : '', aiTT_(r), (str_(r['Ghi chú']).match(/Việc chưa xong:[^·]*/) || [''])[0].trim()].filter(Boolean).join(' · ')
   }));
-  const vc = rows_(SHEETS.VC).filter(r => r['Ngày'] >= addD_(t, -45)).map(r => ({ d: r['Ngày'], site: r['Cơ sở'], ca: r['Ca'], id: r['Mã việc'], st: r['Trạng thái'], note: r['Ghi chú'], by: r['Người'], at: str_(r['Lúc']).slice(11, 16), img: str_(r['Ảnh']).split(',').filter(Boolean), aiD: r['AI điểm'], aiN: r['AI nhận xét'] }));
+  const vc = rows_(SHEETS.VC).filter(r => r['Ngày'] >= addD_(t, -45)).map(r => ({ d: r['Ngày'], site: r['Cơ sở'], ca: r['Ca'], id: r['Mã việc'], st: r['Trạng thái'], note: r['Ghi chú'], by: r['Người'], at: str_(r['Lúc']).slice(11, 16), img: str_(r['Ảnh']).split(',').filter(Boolean), aiD: r['AI điểm'], aiN: r['AI nhận xét'], aiT: str_(r['AI trạng thái']) }));
   const bg = rows_(SHEETS.BG).filter(r => r['Ngày'] >= addD_(t, -45)).map(r => ({ k: r['Mã'], day: r['Ngày'], site: r['Cơ sở'], ca: r['Ca'], by: r['Người viết'], at: str_(r['Lúc']).slice(11, 16), items: safeJ_(r['Nội dung'], {}), nhap: r['Nháp'] === 'x', read: str_(r['Đã đọc']).split(',').filter(Boolean) }));
   const tin = rows_(SHEETS.TIN).filter(r => r['Lúc'] >= addD_(t, -45) && (u.vai !== 'nv' || r['Gửi tới'] === 'all' || r['Gửi tới'] === u.id || r['Người gửi'] === u.id || str_(r['Gửi tới']).split(',').includes(u.id))).map(r => ({ k: r['Mã'], at: r['Lúc'], from: r['Người gửi'], to: r['Gửi tới'], loai: r['Loại'], t: r['Nội dung'], img: str_(r['Ảnh']).split(',').filter(Boolean), re: r['Trả lời tin'], read: str_(r['Đã đọc']).split(',').filter(Boolean) }));
   const dk = rows_(SHEETS.DK).filter(r => r['Tuần'] >= mon_(addD_(t, -7))).map(r => [r['Mã NV'], r['Ngày'], r['Cơ sở'], r['Ca'], r['Ghi chú'], r['Gửi lúc'], r['Tuần']]);
@@ -534,11 +534,14 @@ function khoiDong_(o, u) {
     out.duyet = out.duyet || rows_(SHEETS.DUYET).filter(r => r['Mã NV'] === u.id && r['Ngày'] >= tu).map(r => ({ loai: r['Loại'], k: r['Mã dòng'], st: r['Quyết định'], v: +r['Giá trị'] || 0, note: r['Ghi chú'], by: r['Người duyệt'], at: r['Lúc'] }));
   }
   out.lixi = lixiTT_(u);
+  /* 01/01 (22h10): tháng đầu tiên có chấm công của người này → app chỉ liệt kê tháng cũ từ tháng đó */
+  try { let m0 = ''; rows_(SHEETS.CC).forEach(r => { if (u.vai === 'nv' && r['Mã NV'] !== u.id) return; const v = r['Ngày']; const d = v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : String(v || ''); if (/^\d{4}-\d{2}/.test(d) && (!m0 || d.slice(0, 7) < m0)) m0 = d.slice(0, 7); }); out.thangDau = m0; } catch (e) { out.thangDau = ''; }
   return out;
 }
 function thieuBG_(r, BGS, t, nowM) {
-  if (!r['Giờ ra']) return false; const ra = toM_(hmCell_(r['Giờ ra'])); const qua = r['Ngày'] < t || nowM - ra >= 60; if (!qua) return false;
-  const ca = r['Ca'] === 'BC' ? ['BC', 'C', 'B'] : [r['Ca']]; return !ca.some(c => BGS[r['Ngày'] + '|' + r['Cơ sở'] + '|' + c]);
+  const caR = String(r['Ca'] || '').trim() || (str_(r['Ghi chú']).match(/Hỗ trợ ca ([A-Z])/) || [])[1] || ''; /* 01/01: giờ tự chọn hỗ trợ ca nào thì vẫn phải bàn giao ca đó */
+  if (!r['Giờ ra'] || !caR) return false; const ra = toM_(hmCell_(r['Giờ ra'])); const qua = r['Ngày'] < t || nowM - ra >= 60; if (!qua) return false;
+  const ca = caR === 'BC' ? ['BC', 'C', 'B'] : [caR]; return !ca.some(c => BGS[r['Ngày'] + '|' + r['Cơ sở'] + '|' + c]);
 }
 function num_(x) { return x === '' || x === null ? null : +x; }
 /** Tài liệu PDF hiện trong Sổ tay: lấy từ trang "Sổ tay" (có link, cột Hiện khác "không"). */
@@ -584,6 +587,7 @@ function chamCong_(o, u) {
   let canh = '';
   if (o.gps && cs && cs['Vĩ độ']) { const kc = khoangCach_([o.gps[0], o.gps[1]], [+cs['Vĩ độ'], +cs['Kinh độ']]); if (kc > (+cs['Bán kính (m)'] || 100)) canh = 'Chấm cách quán ' + kc + ' m'; }
   if (!o.gps) canh = 'Không lấy được vị trí';
+  const htTu = o.kind === 'in' && o.ngoai === 'tu' && /^[A-Z]$/.test(String(o.ht || '')) ? String(o.ht) : ''; /* 01/01: giờ tự chọn hỗ trợ ca nào */
   if (o.kind === 'in' && o.ngoai) canh = [canh, o.ngoai === 'tu' ? 'Ngoài lịch · giờ tự chọn (chờ quản lý duyệt giờ)' : 'Ngoài lịch · tự chọn ca ' + ca].filter(Boolean).join(' · '); /* 01/01 */
   const L = rows_(SHEETS.CC).filter(r => r['Mã NV'] === u.id && r['Ngày'] === t);
   if (o.kind === 'in') {
@@ -591,13 +595,14 @@ function chamCong_(o, u) {
     const s = caRow ? toM_(hmCell_(caRow['Bắt đầu'])) : null;
     const k = u.id + '|' + t + (L.length ? '|' + (L.length + 1) : '');
     const anh = luuAnh_(o.img, k.replace(/\|/g, '_') + '_vao', 'Cham cong');
-    add_(SHEETS.CC, { 'Mã dòng': k, 'Ngày': t, 'Mã NV': u.id, 'Cơ sở': site, 'Ca': ca, 'Vai': o.vai || '', 'Giờ vào': gio, 'Muộn (phút)': s !== null && ph > s ? ph - s : 0, 'Sớm (phút)': s !== null && s - ph > 0 ? s - ph : 0, 'Ảnh vào': anh, 'GPS vào': o.gps ? o.gps.join(',') : '', 'Cảnh báo': canh, 'Vị trí chụp': o.vt != null ? +o.vt + 1 : '', 'AI vị trí': anh ? 'chờ' : '' });
+    add_(SHEETS.CC, { 'Ghi chú': htTu ? 'Hỗ trợ ca ' + htTu : '', 'Mã dòng': k, 'Ngày': t, 'Mã NV': u.id, 'Cơ sở': site, 'Ca': ca, 'Vai': o.vai || '', 'Giờ vào': gio, 'Muộn (phút)': s !== null && ph > s ? ph - s : 0, 'Sớm (phút)': s !== null && s - ph > 0 ? s - ph : 0, 'Ảnh vào': anh, 'GPS vào': o.gps ? o.gps.join(',') : '', 'Cảnh báo': canh, 'Vị trí chụp': o.vt != null ? +o.vt + 1 : '', 'AI vị trí': anh ? 'chờ' : '' });
     return { k, gio, late: s !== null && ph > s ? ph - s : 0 };
   }
   const r = L.filter(x => x['Giờ vào'] && !x['Giờ ra']).pop();
   if (!r) return { ok: false, err: 'Chưa check-in nên chưa check-out được.' };
   const anh = luuAnh_(o.img, String(r['Mã dòng']).replace(/\|/g, '_') + '_ra', 'Cham cong');
   const som = o.som || null; const anhBs = o.bsImg ? luuAnh_(o.bsImg, String(r['Mã dòng']).replace(/\|/g, '_') + '_bs', 'Cham cong') : '';
+  if (o.ghiViec) set_(SHEETS.CC, r._r, { 'Ghi chú': [str_(r['Ghi chú']), 'Việc chưa xong: ' + String(o.ghiViec).slice(0, 300)].filter(Boolean).join(' · ') }); /* 01/01 */
   set_(SHEETS.CC, r._r, { 'Về sớm (phút)': som ? +som.phut || 0 : '', 'Lý do về sớm': som ? [som.ly, som.phep, som.ghi].filter(Boolean).join(' · ') : '', 'Ảnh bổ sung': anhBs, 'Giờ ra': gio, 'Ảnh ra': anh, 'GPS ra': o.gps ? o.gps.join(',') : '', 'Xin bổ sung (phút)': o.bs || '', 'Lý do bổ sung': o.ly || '', 'AI vị trí': anh ? 'chờ ra' : r['AI vị trí'], 'Ghi chú': [r['Ghi chú'], o.vt != null ? 'Ra: vị trí ' + (+o.vt + 1) : ''].filter(Boolean).join(' · '), 'Cảnh báo': [r['Cảnh báo'], canh ? 'Ra: ' + canh : ''].filter(Boolean).join(' · ') });
   return { k: r['Mã dòng'], gio };
 }
@@ -630,6 +635,10 @@ function anhMau_(o, u) { return luuViecMau_({ t: o.t }, u); }
 function banGiao_(o, u) {
   const kh = moSua_(u, o.d, o.site); if (kh) return { ok: false, err: kh + ' Bàn giao bị ghi là thiếu.' };
   const k = o.d + '|' + o.site + '|' + o.ca;
+  /* 01/01: mỗi ca chỉ 1 bàn giao, 1 người viết. Người khác trong ca đã GỬI rồi thì không gửi đè được. */
+  const cu = rows_(SHEETS.BG).find(x => x['Mã'] === k);
+  if (cu && String(cu['Người viết']) !== String(u.id) && cu['Nháp'] !== 'x') { const nv = rows_(SHEETS.NV).find(x => x['Mã NV'] === cu['Người viết']) || {}; return { ok: false, code: 'BG-DA', err: (nv['Họ tên'] || cu['Người viết']) + ' trong cùng ca đã gửi bàn giao lúc ' + String(cu['Lúc']).slice(11, 16) + '. Mỗi ca chỉ một bàn giao, bạn xem ở Lịch sử bàn giao.' }; }
+  if (cu && String(cu['Người viết']) !== String(u.id) && o.nhap) return { k }; /* nháp của người khác: không lưu đè nháp */
   upsert_(SHEETS.BG, x => x['Mã'] === k, { 'Mã': k, 'Ngày': o.d, 'Cơ sở': o.site, 'Ca': o.ca, 'Người viết': u.id, 'Lúc': now_(), 'Nội dung': JSON.stringify(o.items || {}), 'Nháp': o.nhap ? 'x' : '' });
   return { k };
 }
@@ -925,6 +934,7 @@ function caiNgayLe_() {
 /* 01/01: cột AI cảnh báo không để trống khi AI chưa thật sự chấm (trước đây trống = tưởng là "đạt") */
 function aiTT_(r) {
   if (!str_(r['Ảnh vào'])) return 'Thiếu ảnh check-in';
+  if (!r['Giờ ra'] && String(r['Ngày']).slice(0, 10) < today_()) return 'Quên check-out' + (str_(r['Ảnh ra']) ? '' : ' · thiếu ảnh check-out');
   if (r['Giờ ra'] && !str_(r['Ảnh ra'])) return 'Thiếu ảnh check-out';
   const v = str_(r['AI vị trí']);
   if ((v === 'chờ' || v === 'chờ ra') && String(r['Ngày']).slice(0, 10) < today_()) return 'AI chưa chấm ảnh'; /* trong ngày thì chờ AI chạy, không báo */
@@ -952,7 +962,7 @@ function ketQuaThang_(o, u) {
   const id = u.vai === 'nv' ? u.id : String(o.id || u.id);
   const L = ccThang_(m).filter(r => r.id === id);
   const c = (chotState_()[m] || {});
-  let bl = null; if (c.ok || c.khoa) { try { const x = bangLuong_(m).find(r => r.id === id); if (x) bl = { gio: x.gio, gioLe: x.gioLe, luongGio: x.luongGio, thuong: x.thuong, phat: x.phat, tong: x.tong }; } catch (e) { } }
+  let bl = null; if (u.vai !== 'nv' && (c.ok || c.khoa)) { /* nhân viên không xem lương */ try { const x = bangLuong_(m).find(r => r.id === id); if (x) bl = { gio: x.gio, gioLe: x.gioLe, luongGio: x.luongGio, thuong: x.thuong, phat: x.phat, tong: x.tong }; } catch (e) { } }
   return { m, khoa: !!(c.ok || c.khoa), ds: L.map(r => ({ d: r.d, ca: r.ca, site: r.site, gioCa: r.gioCa, vao: r.vao, ra: r.ra, phut: r.phut, bs: r.bs, le: r.phutLe, muon: r.muon, som: r.veSom, ghi: r.ghi })), bl };
 }
 
