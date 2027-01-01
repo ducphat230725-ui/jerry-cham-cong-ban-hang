@@ -197,7 +197,7 @@ function doPost(e) {
       if (!u) return json_({ ok: false, code: 'DN-04', err: LOI['DN-04'] });
     }
     const lock = LockService.getScriptLock();
-    const ghi = !['khoiDong', 'ping', 'danhSach', 'veTuyenShip'].includes(o.a);
+    const ghi = !['khoiDong', 'ping', 'danhSach', 'veTuyenShip', 'baoLoi'].includes(o.a);
     if (ghi) lock.waitLock(20000);
     try { return json_(Object.assign({ ok: true }, f(o, u) || {})); }
     finally { if (ghi) lock.releaseLock(); _RC = null; }
@@ -217,7 +217,9 @@ const API = {
   dangKy: dangKy_, xinNghi: xinNghi_, dongYThay: dongYThay_, guiTin: guiTin_, docTin: docTin_, suaHoSo: suaHoSo_,
   duyet: duyet_, chotTP: chotTP_, guiKT: guiKT_, xinMoSo: xinMoSo_, luuViecMau: luuViecMau_, anhMau: anhMau_,
   luuCoSo: luuCoSo_, xinDoiMay: xinDoiMay_, duyetMay: duyetMay_, xepCa: xepCa_, chotLich: chotLich_, duyetXinNghi: duyetXinNghi_, xuLyHoSo: xuLyHoSo_, capMatKhau: capMatKhau_, moSo: moSo_,
-  chotThang: chotThang_, ldDuyet: ldDuyet_, veTuyenShip: veTuyenShip_, lixiCfg: lixiCfg_, lixiBoc: lixiBoc_
+  chotThang: chotThang_, ldDuyet: ldDuyet_, veTuyenShip: veTuyenShip_, lixiCfg: lixiCfg_, lixiBoc: lixiBoc_,
+  /* 01/01: app báo lỗi hiển thị → ghi trang Nhật ký để tìm nguyên nhân */
+  baoLoi: (o, u) => { nk_(u.id, 'LỖI APP', String(o.t || '').slice(0, 1500)); return {}; }
 };
 
 /* ===================== TIỆN ÍCH SHEET ===================== */
