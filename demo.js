@@ -186,7 +186,7 @@ function doGet(e) {
   return json_({ ok: true, app: 'Jerry Bán hàng', v: PHIEN_BAN, now: now_() });
 }
 function doPost(e) {
-  let o = {};
+  let o = {}; _RC = {};
   try {
     o = JSON.parse(e.postData.contents || '{}');
     const f = API[o.a];
@@ -200,8 +200,9 @@ function doPost(e) {
     const ghi = !['khoiDong', 'ping', 'danhSach', 'veTuyenShip'].includes(o.a);
     if (ghi) lock.waitLock(20000);
     try { return json_(Object.assign({ ok: true }, f(o, u) || {})); }
-    finally { if (ghi) lock.releaseLock(); }
+    finally { if (ghi) lock.releaseLock(); _RC = null; }
   } catch (err) {
+    _RC = null;
     nk_('?', 'LỖI ' + (o.a || ''), String(err && err.stack || err));
     return json_({ ok: false, code: 'DN-05', err: String(err && err.message || err) });
   }
@@ -221,11 +222,18 @@ const API = {
 
 /* ===================== TIỆN ÍCH SHEET ===================== */
 function ss_() { return SpreadsheetApp.getActive(); }
-function sh_(n) { const s = ss_().getSheetByName(n); if (!s) throw new Error('Thiếu trang ' + n + '. Chạy caiDatLanDau().'); return s; }
+var _SH = {};
+function sh_(n) { if (_SH[n]) return _SH[n]; const s = ss_().getSheetByName(n); if (s) _SH[n] = s; if (!s) throw new Error('Thiếu trang ' + n + '. Chạy caiDatLanDau().'); return s; }
 /** Đọc bảng: dòng 1 là tiêu đề. Trả mảng object theo tên cột. */
+/* 01/01: mỗi lần gọi máy chủ chỉ đọc mỗi trang 1 lần (trước đây khoiDong đọc lặp ~30 lần, rất chậm). Ghi vào Sheet là xóa bộ nhớ này. */
+var _RC = null;
+function memoXoa_() { if (_RC) _RC = {}; }
 function rows_(n) {
+  if (_RC && _RC[n]) return _RC[n].map(o => Object.assign({}, o));
   const s = sh_(n); const v = s.getDataRange().getValues(); const h = v.shift() || [];
-  return v.filter(r => r.join('') !== '').map((r, i) => { const o = { _r: i + 2 }; h.forEach((k, j) => o[k] = r[j] instanceof Date ? fmtCell_(r[j], k) : r[j]); return o; });
+  const L = v.filter(r => r.join('') !== '').map((r, i) => { const o = { _r: i + 2 }; h.forEach((k, j) => o[k] = r[j] instanceof Date ? fmtCell_(r[j], k) : r[j]); return o; });
+  if (_RC) { _RC[n] = L; return L.map(o => Object.assign({}, o)); }
+  return L;
 }
 function fmtCell_(d, k) {
   if (k === 'Tháng' || k === 'Tuần chốt') return Utilities.formatDate(d, TZ, 'yyyy-MM'); // 28/12: Sheet tiếng Việt hay tự đổi "2027-01" thành ngày
@@ -236,9 +244,9 @@ function fmtCell_(d, k) {
 const HDR = {};
 function hdr_(n) { if (!HDR[n]) { const s = sh_(n); HDR[n] = s.getLastColumn() ? s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0].map(String) : COLS[n]; } return HDR[n]; }
 function chu_(v) { return typeof v === 'string' && (/^\d{4}-\d{2}$/.test(v) || /^\d{1,2}:\d{2}$/.test(v)) ? "'" + v : v; } // giữ "2027-01" là chữ, không để Sheet đổi thành ngày
-function add_(n, o) { const s = sh_(n); const h = hdr_(n); s.appendRow(h.map(k => !k || o[k] === undefined ? '' : chu_(o[k]))); return s.getLastRow(); }
-function set_(n, r, o) { const s = sh_(n); const h = hdr_(n); Object.keys(o).forEach(k => { const j = h.indexOf(k); if (j >= 0) s.getRange(r, j + 1).setValue(chu_(o[k])); }); }
-function del_(n, r) { sh_(n).deleteRow(r); }
+function add_(n, o) { memoXoa_(); const s = sh_(n); const h = hdr_(n); s.appendRow(h.map(k => !k || o[k] === undefined ? '' : chu_(o[k]))); return s.getLastRow(); }
+function set_(n, r, o) { memoXoa_(); const s = sh_(n); const h = hdr_(n); Object.keys(o).forEach(k => { const j = h.indexOf(k); if (j >= 0) s.getRange(r, j + 1).setValue(chu_(o[k])); }); }
+function del_(n, r) { memoXoa_(); sh_(n).deleteRow(r); }
 function upsert_(n, match, o) { const L = rows_(n).filter(match); if (L.length) { set_(n, L[0]._r, o); return L[0]._r; } return add_(n, o); }
 function cfg_(k, d) { const r = rows_(SHEETS.CAIDAT).find(x => x['Khóa'] === k); return r && r['Giá trị'] !== '' ? r['Giá trị'] : d; }
 function setCfg_(k, v) { upsert_(SHEETS.CAIDAT, x => x['Khóa'] === k, { 'Khóa': k, 'Giá trị': v }); }
@@ -465,7 +473,7 @@ function lichShip_(tu, den) {
     const ds = Object.keys(set).map(k => k.split('|')).filter(x => x[0] >= tu && x[0] <= den).map(x => [x[0], x[1], ten[x[2]] || x[2]]).sort();
     out = { ca, ds, chua, loi: '' };
   } catch (e) { out = { loi: 'Không mở được file Ship: ' + e.message, ds: [] }; }
-  try { C.put(ck, JSON.stringify(out), 600); } catch (e) { }
+  try { C.put(ck, JSON.stringify(out), 1200); } catch (e) { }
   return out;
 }
 
@@ -711,7 +719,7 @@ function xepCa_(o, u) {
   rows_(SHEETS.LICH).filter(r => r['Ngày'] >= tuan && r['Ngày'] <= het).sort((a, b) => b._r - a._r).forEach(r => del_(SHEETS.LICH, r._r));
   const gop = {}; Object.keys(o.as || {}).forEach(k => { const [st, d, ca] = k.split('|'); (o.as[k] || []).forEach(id => { const g = id + '|' + d + '|' + st; (gop[g] = gop[g] || []).push(ca); }); });
   const vals = []; Object.keys(gop).forEach(g => { const [id, d, st] = g.split('|'); let L = gop[g]; if (L.indexOf('B') >= 0 && L.indexOf('C') >= 0) L = L.filter(c => c !== 'B' && c !== 'C').concat(['BC']); L.forEach(ca => vals.push([d, id, st, ca, 'kế toán xếp', now_()])); });
-  if (vals.length) { const s = sh_(SHEETS.LICH); s.getRange(s.getLastRow() + 1, 1, vals.length, 6).setValues(vals); }
+  memoXoa_(); if (vals.length) { const s = sh_(SHEETS.LICH); s.getRange(s.getLastRow() + 1, 1, vals.length, 6).setValues(vals); }
   return { n: vals.length };
 }
 function chotLich_(o, u) {
@@ -897,7 +905,7 @@ function lePhatSan_(y) {
 function caiNgayLe_() {
   const s = sh_(SHEETS.LE); if (s.getLastRow() > 1) return 0; const y = +today_().slice(0, 4); const v = [];
   [y, y + 1].forEach(n => lePhatSan_(n).forEach(x => v.push(["'" + x[0], x[1], 2, 'Hệ số 2 = lương ×2. Sửa 3 nếu ×3. Xóa dòng nếu không tính.'])));
-  s.getRange(2, 1, v.length, 4).setValues(v); return v.length;
+  memoXoa_(); s.getRange(2, 1, v.length, 4).setValues(v); return v.length;
 }
 
 /**

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F6EBDD"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Jerry BH"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><title>Jerry Bán hàng</title><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@600&family=Pacifico&family=Patrick+Hand&family=Comfortaa:wght@600&family=Lobster&display=swap" rel="stylesheet"><style>:root{color-scheme:light;--br:#5A3B2C;--br2:#7A5643;--br3:#93705B;--cream:#FBF3E8;--bg:#F6EBDD;--card:#FFFBF5;--ink:#2B1A10;--mute:#7A6250;--line:#E8D9C5;--soft:#F9F1E6;--yel:#D9A85A;
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F6EBDD"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Jerry BH"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><title>Jerry Bán hàng</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@600&family=Pacifico&family=Patrick+Hand&family=Comfortaa:wght@600&family=Lobster&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><style>:root{color-scheme:light;--br:#5A3B2C;--br2:#7A5643;--br3:#93705B;--cream:#FBF3E8;--bg:#F6EBDD;--card:#FFFBF5;--ink:#2B1A10;--mute:#7A6250;--line:#E8D9C5;--soft:#F9F1E6;--yel:#D9A85A;
 --ok:#1F7A45;--okbg:#E3F4EA;--in:#2E9E5B;--out:#E07B24;--outbg:#FDEEDF;--bad:#B3261E;--badbg:#FDE7E4;--blue:#1E5AA8;--bluebg:#E4EEFA;--warn:#8A4B10;--warnbg:#FFF2DD}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);font-size:13.5px;-webkit-text-size-adjust:100%}
@@ -1264,14 +1264,26 @@ html{background:linear-gradient(to bottom,#F6EBDD 0,#F6EBDD 50%,#3E2216 50%,#3E2
 html,body{background:#F6EBDD!important}
 body{padding-top:env(safe-area-inset-top)}
 body::before{display:none!important}
-.hd{padding-top:10px!important;top:env(safe-area-inset-top)!important}
+.hd{padding-top:10px!important;top:env(safe-area-inset-top)!important} /* thay bằng khối 01/01 bên dưới */
 .lgr .dau{padding-top:40px!important}
 /* 29/12 ngày lễ, về sớm */
 .sd{position:relative}.le28{position:absolute;top:2px;right:4px;font-style:normal;font-size:10px;color:#F2C14E;line-height:1}
 .som29r{border-top:1px solid #F0E4D4;padding:8px 0}.som29r:first-of-type{border-top:0}.som29r .g small{display:block;color:#7A6250;font-size:12px}.som29r .chips{margin-top:6px}.ok29{color:#1F6B3F;font-size:12px}
 .grp2{margin:0 0 0 10px;border-left:2px solid #F0E4D4;padding-left:8px}.gh2 b{font-size:13px}
 .ver30{text-align:center;color:#A08A78;font-size:11px;margin:14px 0 4px}
-</style></head><body><div id="app"></div><script src="config.js"></script><script>if(/(^|[?&#])demo/.test((location.search||"").slice(1)+"&"+(location.hash||"").slice(1)))document.write('<script src="demo.js"><\/script>')</script><script>window.__H=[];window.addEventListener('click',function(e){for(var i=0;i<__H.length;i++){if(__H[i](e)===false){e.stopImmediatePropagation();e.preventDefault();return}}},true);
+
+/* 01/01/2027: dải giờ/pin trên cùng màu kem, nâu bắt đầu từ thanh tiêu đề.
+   iPhone (iOS 26) tô vùng giờ/pin theo MÀU NỀN của thanh dính ở mép trên, nên thanh tiêu đề có màu nền kem,
+   phần nâu chỉ vẽ từ dưới vùng giờ/pin trở xuống. Cuộn trang thì vùng trên cùng vẫn kem. */
+.hd{top:0!important;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))!important;
+  background-color:#F6EBDD!important;background-image:linear-gradient(#3E2216,#3E2216)!important;background-repeat:no-repeat!important;
+  background-position:0 100%!important;background-size:100% calc(100% - env(safe-area-inset-top,0px))!important}
+/* vạch chạy khi đang cập nhật dữ liệu */
+#tai01{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:3px;z-index:2500;pointer-events:none;opacity:0;transition:opacity .2s;
+  background:linear-gradient(90deg,transparent 0,#D9A85A 30%,#F2C14E 50%,#D9A85A 70%,transparent 100%);background-size:40% 100%;background-repeat:no-repeat}
+#tai01.on{opacity:1;animation:tai01 1.1s linear infinite}
+@keyframes tai01{from{background-position:-40% 0}to{background-position:140% 0}}
+</style></head><body><div id="app"></div><div id="tai01" aria-hidden="true"></div><script src="config.js"></script><script>if(/(^|[?&#])demo/.test((location.search||"").slice(1)+"&"+(location.hash||"").slice(1)))document.write('<script src="demo.js"><\/script>')</script><script>window.__H=[];window.addEventListener('click',function(e){for(var i=0;i<__H.length;i++){if(__H[i](e)===false){e.stopImmediatePropagation();e.preventDefault();return}}},true);
 function yOf(m){var t=(typeof S!=='undefined'&&S.today)||new Date().toISOString().slice(0,10);var y=+t.slice(0,4),c=+t.slice(5,7);return m>c?y-1:y}
 function M3(){var t=(typeof S!=='undefined'&&S.today)||new Date().toISOString().slice(0,10);var c=+t.slice(5,7);return [c-2,c-1,c].map(function(x){return x<1?x+12:x})}
 function caLaGop(id){return /^[ABC]{2,3}$/.test(String(id||''))}
@@ -5046,6 +5058,10 @@ function devId() { let d = LS.get('dev'); if (!d) { d = 'D' + Math.random().toSt
 function devName() { const u = navigator.userAgent; const m = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : (u.match(/Android[^;]*;\s*([^;)]+)/) || [])[1] || (/Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Máy tính Windows' : 'Máy khác'); const b = /CriOS|Chrome/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : /Firefox/.test(u) ? 'Firefox' : 'trình duyệt'; const app = window.matchMedia && matchMedia('(display-mode: standalone)').matches ? ' · app ngoài màn hình' : ''; return m.trim() + ' · ' + b + app }
 var RT = { d: null, bl: null, tx: {}, vc: [], bg: [], reg: [], busy: false, ver: '1.0' };
 async function api(a, o) {
+  const tai = a === 'khoiDong' ? document.getElementById('tai01') : null; if (tai) { api.dem = (api.dem || 0) + 1; tai.classList.add('on') }
+  try { return await api0(a, o) } finally { if (tai && --api.dem <= 0) { api.dem = 0; tai.classList.remove('on') } }
+}
+async function api0(a, o) {
   const body = JSON.stringify(Object.assign({ a, tk: LS.get('tk'), ua: navigator.userAgent.slice(0, 120) }, o || {}));
   if (window.DEMO) { const j = await DEMO.post(body); if (!j.ok) { if (j.code === 'DN-04') { LS.del('tk'); LS.del('kd'); S.role = null; render() } throw j } return j }
   let r; try { r = await fetch(API_URL, { method: 'POST', body, headers: { 'Content-Type': 'text/plain;charset=utf-8' } }) } catch (e) { throw { code: 'MANG', err: 'Mất mạng hoặc máy chủ không trả lời (mã MANG).' } }
@@ -5302,7 +5318,8 @@ window.API_READY = true;
   if (kd && kd.me) {
     /* mở lại app: vào ngay màn hình cũ bằng dữ liệu lưu trên máy, tải bản mới ở nền */
     /* 28/12: dữ liệu lưu trên máy đã cũ (quá 3 phút hoặc khác ngày) thì KHÔNG hiện màn cũ nữa: hiện màn chờ, tải bản mới rồi vào thẳng màn đang xem lần trước */
-    const cu = (Date.now() - (+LS.get('kdAt') || 0)) > 180000 || kd.today !== new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+    /* 01/01: dữ liệu trên máy còn của hôm nay thì vào ngay, tự cập nhật ở nền (vạch chạy trên cùng); chỉ khác ngày mới chờ */
+    const cu = kd.today !== new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
     if (cu) {
       S.role = kd.me.vai === 'nv' ? 'nv' : 'ql'; S.kt = kd.me.vai === 'kt'; S.tab = S.kt ? 'khom' : S.role === 'ql' ? 'qhom' : 'home'; vtNap(kd.me.id); S.sel = null; RT.d = null;
       const app = document.getElementById('app'); if (app) app.innerHTML = '<div class="cho28"><div class="v"></div><b>Đang tải dữ liệu mới…</b><small>Jerry Bakery</small></div>';
@@ -5949,6 +5966,87 @@ function leQL01() { try { if (!S.role || S.role === 'nv' || typeof ND === 'undef
 /* 01/01: màn Tết của quản lý chỉ có lời chúc — bấm Cảm ơn là đóng, không mở quẻ, không bao lì xì */
 window.__H && window.__H.unshift(function (e) { const b = e.target.closest && e.target.closest('[data-x="fxtetql"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); closeFx(); return false });
 
+/* ===== 01/01/2027: sửa theo góp ý chị Trang ===== */
+
+/* 1. Màn chúc (ngày lễ, sinh nhật): chỉ lời chúc + nút "Cảm ơn Jerry ❤".
+      Bỏ các nút Kiểu 1/Kiểu 2/Kiểu 3 và dãy ngày 1/1, 14/2… (đó là nút thử của bản demo, không được hiện ở app thật). */
+fxLE = function (k) {
+  k = k || S.leKey || '1-1'; const L = ND.le.find(x => x.k === k); if (!L) return;
+  const v = L.s[Math.floor(Math.random() * L.s.length)];
+  fx(FX.s(v) + '<h2>' + E(L.t) + '</h2><p>' + E(L.c) + '</p><button class="btn p w" data-x="fxclose">Cảm ơn Jerry ❤</button>');
+};
+fxSN = function () {
+  const t = first(C.meId); const v = ['banhTang', 'banhTrai', 'nguoiBung'][Math.floor(Math.random() * 3)];
+  fx(FX.s(v) + '<h2>Chúc mừng sinh nhật ' + E(t) + '!</h2><p>' + E(ND.sn[Math.floor(Math.random() * ND.sn.length)].replace(/\{t\}/g, t)) + '</p><button class="btn p w" data-x="fxclose">Cảm ơn Jerry ❤</button>');
+};
+
+/* 2. Bấm nút không bị "trượt": app tự làm mới mỗi 30 giây bằng cách vẽ lại màn hình.
+      Nếu lúc đó ngón tay đang chạm một nút, nút bị thay bằng nút mới và iPhone bỏ qua cú bấm → cảm giác đơ.
+      Giờ: đang chạm / vừa chạm (dưới 1,2 giây) hoặc đang gõ chữ thì hoãn vẽ lại, chạm xong mới vẽ. */
+window.__cham01 = 0;
+['pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { window.__cham01 = Date.now() }, { capture: true, passive: true }));
+(function () {
+  const R = window.render; let hen = 0;
+  window.render = function (keep) {
+    const dangGo = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (window.__napNen01 && (Date.now() - window.__cham01 < 1200 || dangGo)) {
+      clearTimeout(hen); hen = setTimeout(() => { window.render(keep) }, 1300); return;
+    }
+    return R.apply(this, arguments);
+  };
+  const N = napLai;
+  napLai = async function (dau) {
+    if (dau) return N.apply(this, arguments);
+    /* tải ở nền: đánh dấu để render biết đây là lần vẽ lại tự động */
+    const r0 = window.render; let cho = null;
+    window.render = function (keep) { if (!cho) cho = keep; return true };
+    try { await N.apply(this, arguments) } finally { window.render = r0 }
+    window.__napNen01 = true; try { window.render(cho === null ? true : cho) } finally { window.__napNen01 = false }
+  };
+})();
+
+/* 3. Bàn phím mật khẩu: bấm số là hiện chấm ngay, không vẽ lại cả màn hình (trước đây mỗi số vẽ lại toàn bộ → chậm, dễ mất số khi bấm nhanh). */
+(function () {
+  function veCham() {
+    const L = S.lg; const buf = L[L.step] || ''; const ch = document.querySelector('.lgr .cham'); if (!ch) return false;
+    ch.classList.remove('rung'); [...ch.children].forEach((x, i) => x.classList.toggle('day', i < buf.length));
+    const loi = document.querySelector('.lgr .loi'); if (loi) loi.remove();
+    const ok = document.querySelector('.lgr .lgok2'); if (ok) ok.remove();
+    const nut = document.querySelector('.lgr [data-x="lgok"]'); if (nut) { const du = L.mode === 'dn' ? L.pin.length === 6 : L.lai.length === 6; nut.disabled = !(du && !(RT && RT.busy)) }
+    return true;
+  }
+  let daXuLy = 0;
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest('.lgr .key'); if (!b || S.role) return;
+    e.preventDefault(); daXuLy = Date.now(); bam(b.dataset.key);
+  }, true);
+  /* cú click đi sau pointerdown của cùng một lần chạm thì bỏ, để không nhập 2 lần */
+  window.__H.unshift(e => { const b = e.target.closest && e.target.closest('.lgr .key'); if (!b || S.role) return; if (Date.now() - daXuLy < 800) return false; bam(b.dataset.key); return false });
+  function bam(k) {
+    const L = S.lg; L.err = ''; L.ok = ''; const st = L.step; const v = L[st] || '';
+    /* chỉ vẽ lại cả màn khi đổi bước (cũ → mới → nhập lại) hoặc Xóa lùi về bước trước */
+    if (k === 'x') { if (!v && L.mode !== 'dn') return lgKey(k); L[st] = v.slice(0, -1); if (!veCham()) render(); return }
+    if (v.length >= 6) return;
+    L[st] = v + k;
+    if (L[st].length === 6 && st !== 'pin') { if (st === 'cu') L.step = 'moi'; else if (st === 'moi') L.step = 'lai'; render(); return }
+    if (!veCham()) render();
+    if (st === 'pin' && L[st].length === 6) setTimeout(lgTry, 120);
+  }
+})();
+
+/* 4. Vạch chạy khi đang cập nhật (phần khởi động trong api.js: dữ liệu hôm nay thì vào ngay) */
+(function () { if (!document.getElementById('tai01')) { const bar = document.createElement('div'); bar.id = 'tai01'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar) } })();
+
+/* 5. Màn chúc của nhân viên (ngày lễ, sinh nhật, Tết) chỉ hiện 1 lần trong ngày: lần mở app đầu tiên.
+      Trước đây mỗi lần mở lại / tải xong dữ liệu lại hiện. */
+(function () {
+  const A = autoFx;
+  autoFx = function () {
+    try { if (!S.today || LS.get('fxNgay') === S.today) return; LS.set('fxNgay', S.today) } catch (e) { }
+    return A.apply(this, arguments);
+  };
+})();
+
 /* 27/12: tháng đang chốt và hạn theo Cài đặt (thay cho số cố định của bản chạy thử) */
 /* Kỳ đang chốt: đến hết ngày trả lương (Cài đặt NGAY_TRA_LUONG) vẫn là tháng trước, sau đó là tháng này */
 function KYM(t){t=t||((typeof S!=='undefined'&&S.today)||new Date().toISOString().slice(0,10));var c=(typeof RT!=='undefined'&&RT.d&&RT.d.cfg)||{};var tra=+c.traLuong||10;var y=+t.slice(0,4),m=+t.slice(5,7);if(+t.slice(8,10)<=tra){m--;if(m<1){m=12;y--}}return y+'-'+(m<10?'0':'')+m}
@@ -5963,6 +6061,6 @@ function bsCho28(){try{return bsAll().filter(r=>r.id===C.meId&&!r.dec).length}ca
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update().catch(function(){})})}).catch(function(){});
 /* 28/12: mở app luôn chạy bản code mới nhất. Bản trên máy khác bản trên mạng thì tải lại 1 lần */
-window.APPV='5cb0c5cb33';
+window.APPV='fb32b214e3';
 function kiemBan(){if(navigator.onLine===false)return;fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/const V = '[a-z]+-([^']+)'/);if(!m||m[1]===APPV)return;var k='jrl_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}Promise.all(['./index.html','./config.js'].map(function(u){return fetch(u,{cache:'reload'}).catch(function(){})})).then(function(){return navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(function(r){return r&&r.update()})}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
 kiemBan();document.addEventListener('visibilitychange',function(){if(!document.hidden)kiemBan()});</script></body></html>
