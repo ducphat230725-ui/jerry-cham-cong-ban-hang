@@ -155,7 +155,7 @@ const COLS = {
   'Cài đặt': ['Khóa', 'Giá trị', 'Ghi chú'],
   'Cơ sở': ['Mã', 'Tên ngắn', 'Tên đầy đủ', 'Vĩ độ', 'Kinh độ', 'Bán kính (m)', 'Vị trí 1', 'Ảnh vị trí 1', 'Vị trí 2', 'Ảnh vị trí 2', 'Vị trí 3', 'Ảnh vị trí 3'],
   'Ca': ['Cơ sở', 'Mã ca', 'Bắt đầu', 'Kết thúc'],
-  'Nhân viên': ['Mã', 'Họ tên', 'Vai trò', 'Cơ sở', 'Ngày vào làm', 'Ngày sinh', 'SĐT', 'Lương giờ', 'Ngân hàng', 'Số tài khoản', 'Trạng thái', 'Xếp ca', 'Mật khẩu', 'Chủ tài khoản'],
+  'Nhân viên': ['Mã', 'Họ tên', 'Vai trò', 'Cơ sở', 'Ngày vào làm', 'Ngày sinh', 'SĐT', 'Lương giờ', 'Ngân hàng', 'Số tài khoản', 'Trạng thái', 'Xếp ca', 'Mật khẩu', 'Chủ tài khoản', 'Ngày nghỉ việc'],
   'Tài khoản': ['Mã', 'PIN băm', 'Muối', 'Mật khẩu tạm', 'Đã đổi', 'Sai liên tiếp', 'Khóa đến', 'Cập nhật', 'Thiết bị', 'Tên thiết bị', 'Ngày đăng ký máy', 'Máy chờ', 'Tên máy chờ', 'Lý do đổi máy', 'Lúc xin đổi', 'Xác nhận thông tin'],
   'Việc mẫu': ['Mã', 'Tên việc', 'Mốc giờ', 'Vai', 'Ca A', 'Ca B', 'Ca C', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN', 'Cần ảnh', 'Số ảnh', 'Ảnh mẫu', 'Đang dùng', 'Người sửa', 'Lúc sửa'],
   'Lịch vệ sinh': ['Thứ', 'Nội dung'],
@@ -539,6 +539,8 @@ function khoiDong_(o, u) {
   } else {
     out.duyet = out.duyet || rows_(SHEETS.DUYET).filter(r => r['Mã NV'] === u.id && r['Ngày'] >= tu).map(r => ({ loai: r['Loại'], k: r['Mã dòng'], st: r['Quyết định'], v: +r['Giá trị'] || 0, note: r['Ghi chú'], by: r['Người duyệt'], at: r['Lúc'] }));
   }
+  /* 02/01: người đã nghỉ (để Báo cáo đếm "đã nghỉ" theo tháng): cột Ngày nghỉ việc ở trang Nhân viên */
+  if (u.vai !== 'nv') { try { out.nghi = NV.filter(r => r['Trạng thái'] === 'Đã nghỉ' && vai_(r['Vai trò']) === 'nv').map(r => { const v = r['Ngày nghỉ việc']; const d = v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : (String(v || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/) ? String(v).replace(/^(\d{1,2})\/(\d{1,2})\/(\d{4}).*/, (x, a, b, c) => c + '-' + ('0' + b).slice(-2) + '-' + ('0' + a).slice(-2)) : String(v || '').slice(0, 10)); return { id: r['Mã'], name: r['Họ tên'], d }; }); } catch (e) { out.nghi = []; } }
   out.lixi = lixiTT_(u);
   /* 01/01 (22h10): tháng đầu tiên có chấm công của người này → app chỉ liệt kê tháng cũ từ tháng đó */
   try { let m0 = ''; rows_(SHEETS.CC).forEach(r => { if (u.vai === 'nv' && r['Mã NV'] !== u.id) return; const v = r['Ngày']; const d = v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : String(v || ''); if (/^\d{4}-\d{2}/.test(d) && (!m0 || d.slice(0, 7) < m0)) m0 = d.slice(0, 7); }); out.thangDau = m0; } catch (e) { out.thangDau = ''; }
