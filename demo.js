@@ -21,9 +21,10 @@ window.JERRY_CFG = { api: 'DEMO', ls: 'jbhdemo_' };
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16) }));
   function Range(sh, r, c, nr, nc) { this.sh = sh; this.r = r; this.c = c; this.nr = nr || 1; this.nc = nc || 1 }
   ['setFontSize', 'setFontWeight', 'setFontColor', 'setFontStyle', 'setBackground', 'setBackgrounds', 'setHorizontalAlignment', 'setVerticalAlignment', 'setWrap', 'setFontFamily', 'setNumberFormat', 'setNumberFormats', 'setBorder', 'merge', 'setDataValidation', 'setFontWeights', 'setFontColors', 'setNote', 'setWrapStrategy', 'breakApart', 'clearContent', 'clearFormat', 'setRichTextValue', 'protect'].forEach(k => Range.prototype[k] = function () { if (k === 'clearContent') { for (let i = 0; i < this.nr; i++)for (let j = 0; j < this.nc; j++)this.sh.put(this.r + i, this.c + j, '') } if (k === 'protect') return Sheet.prototype.protect(); return this });
-  Range.prototype.setValue = function (v) { this.sh.put(this.r, this.c, v); return this };
+  const bo1 = v => typeof v === 'string' && v[0] === "'" ? v.slice(1) : v; /* như Google Sheet: dấu ' đầu chỉ để giữ dạng chữ */
+  Range.prototype.setValue = function (v) { this.sh.put(this.r, this.c, bo1(v)); return this };
   Range.prototype.setFormula = function (v) { this.sh.put(this.r, this.c, v); return this };
-  Range.prototype.setValues = function (V) { V.forEach((row, i) => row.forEach((v, j) => this.sh.put(this.r + i, this.c + j, v))); return this };
+  Range.prototype.setValues = function (V) { V.forEach((row, i) => row.forEach((v, j) => this.sh.put(this.r + i, this.c + j, bo1(v)))); return this };
   Range.prototype.getValues = function () { const o = []; for (let i = 0; i < this.nr; i++) { const row = []; for (let j = 0; j < this.nc; j++)row.push(this.sh.get(this.r + i, this.c + j)); o.push(row) } return o };
   Range.prototype.getValue = function () { return this.sh.get(this.r, this.c) };
   Range.prototype.getDisplayValues = Range.prototype.getValues;
@@ -38,7 +39,7 @@ window.JERRY_CFG = { api: 'DEMO', ls: 'jbhdemo_' };
   Sheet.prototype.getName = function () { return this.name };
   Sheet.prototype.getRange = function (r, c, nr, nc) { if (typeof r === 'string') { const m = r.match(/^([A-Z]+)(\d+)/); const col = m[1].split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0); return new Range(this, +m[2], col, 1, 1) } return new Range(this, r, c, nr, nc) };
   Sheet.prototype.getDataRange = function () { return new Range(this, 1, 1, this.getLastRow(), this.getLastColumn()) };
-  Sheet.prototype.appendRow = function (a) { this.d.push(a.slice()) };
+  Sheet.prototype.appendRow = function (a) { this.d.push(a.map(bo1)) };
   Sheet.prototype.deleteRow = function (r) { this.d.splice(r - 1, 1) };
   Sheet.prototype.deleteRows = function (r, n) { this.d.splice(r - 1, n) };
   Sheet.prototype.insertRowsAfter = function () { return this };
@@ -482,7 +483,8 @@ function lichShip_(tu, den) {
 function khoiDong_(o, u) {
   const t = today_(); const d0 = addD_(t.slice(0, 8) + '01', -45 > 0 ? 0 : 0); // đầu tháng này
   const tu = (() => { const x = new Date(t + 'T12:00:00+07:00'); x.setMonth(x.getMonth() - (u.vai === 'nv' ? 1 : 2)); return Utilities.formatDate(x, TZ, 'yyyy-MM') + '-01'; })();
-  const den = addD_(t, 21);
+  const cuoiThang = (() => { const x = new Date(t + 'T12:00:00+07:00'); x.setMonth(x.getMonth() + 1, 0); return Utilities.formatDate(x, TZ, 'yyyy-MM-dd'); })();
+  const den = addD_(t, 21) > cuoiThang ? addD_(t, 21) : cuoiThang; /* 01/01: lấy lịch đến hết tháng để xem trọn tháng */
   const NV = rows_(SHEETS.NV); const me = NV.find(r => r['Mã'] === u.id);
   const staff = NV.filter(r => vai_(r['Vai trò']) === 'nv' && (r['Trạng thái'] !== 'Đã nghỉ')).map(r => ({
     id: r['Mã'], name: r['Họ tên'], site: r['Cơ sở'], role: 'Nhân viên bán hàng', start: dmy_(r['Ngày vào làm']), dob: dmy_(r['Ngày sinh']),

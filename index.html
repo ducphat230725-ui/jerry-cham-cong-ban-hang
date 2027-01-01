@@ -1586,7 +1586,7 @@ function shOf(x){const L=C.shifts[x.site]||[];const r=L.find(s=>s.id===x.ca);if(
 function sch(id,day){if(id===C.meId&&day===S.today&&S.noShift)return null;return SCH[id+'|'+day]||null}
 const P=id=>C.staff.find(p=>p.id===id)||(id?{id:id,name:String(id),site:'',role:'',start:'',dob:''}:undefined);const me=()=>P(C.meId);const first=id=>{const w=String((P(id)||{name:'—'}).name).trim().split(/\s+/);return w.slice(-2).join(' ')};
 const caCol=id=>C.caColor[id]||['#ddd','#222','#eee'];
-const caChip=(x,withSite)=>caTach(x.ca).map((k,i,t)=>{const c=caCol(k);return '<span class="cachip" style="background:'+c[0]+';color:'+c[1]+'">Ca '+E(k)+(withSite&&i===t.length-1?' · '+E(C.sites[x.site]):'')+'</span>'}).join(' ');
+const caChip=(x,withSite)=>caTach(x.ca).map((k,i,t)=>{const c=caCol(k);return '<span class="cachip" style="background:'+c[0]+';color:'+c[1]+'">'+(k?'Ca '+E(k):'Ca bổ sung')+(withSite&&i===t.length-1?' · '+E(C.sites[x.site]):'')+'</span>'}).join(' ');
 /* ---------- phạm vi dải ngày: tháng trước hiện đến ngày 15 ---------- */
 function minDay(){const t=di(S.today);const d=t.getDate()<=15?new Date(t.getFullYear(),t.getMonth()-1,1):new Date(t.getFullYear(),t.getMonth(),1);return iso(d)}
 function maxDay(){return add(mon(S.today),13)}
@@ -5312,7 +5312,8 @@ window.__H.push(e => {
 
 window.API_READY = true;
 /* khởi động */
-(async () => { if (!API_URL || /DAN_LINK/.test(API_URL)) { document.getElementById('app').innerHTML = '<div style="padding:30px;font-family:sans-serif">Chưa điền link máy chủ: mở tệp config.js, dán link Web app của Apps Script (…/exec) rồi tải lại.</div>'; return }
+/* 01/01: khởi động SAU khi đã nạp hết mã (trước đây chạy sớm nên lần vẽ đầu tiên của kế toán / lãnh đạo thiếu dải hoạt cảnh, phải chờ tải xong mới hiện) */
+setTimeout(async () => { if (!API_URL || /DAN_LINK/.test(API_URL)) { document.getElementById('app').innerHTML = '<div style="padding:30px;font-family:sans-serif">Chưa điền link máy chủ: mở tệp config.js, dán link Web app của Apps Script (…/exec) rồi tải lại.</div>'; return }
   /* giữ đăng nhập 30 ngày: mạng chậm hoặc máy chủ đang khởi động thì thử lại, KHÔNG bắt đăng nhập lại.
      Chỉ về màn đăng nhập khi máy chủ báo phiên hết hạn (DN-04). */
   const kd = LS.get('tk') && LS.get('kd');
@@ -5355,7 +5356,7 @@ window.API_READY = true;
       }
     }
     S.role = null; render(); setTimeout(() => toast('Chưa kết nối được máy chủ (mã MANG). Kiểm tra mạng rồi mở lại app, không cần đăng nhập lại.'), 300)
-  } else render() })();
+  } else render() }, 0);
 /* vị trí: dùng tọa độ kế toán gắn (S.cs) và GPS thật */
 function kcSite(site) { const g = (S.cs || {})[site]; if (!g || !g.lat || !S.gps) return null; const R = 6371000, r = x => x * Math.PI / 180; const dLa = r(g.lat - S.gps[0]), dLo = r(g.lng - S.gps[1]); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(S.gps[0])) * Math.cos(r(g.lat)) * Math.sin(dLo / 2) ** 2; return { m: Math.round(2 * R * Math.asin(Math.sqrt(h))), max: g.r || 100 } }
 function gpsLine(site) { if (window.DEMO) return { ok: true, t: 'Bản demo: không kiểm tra vị trí thật' }; if (!S.gps) { if (S.gpsLoi) return { ok: true, canh: 1, t: S.gpsLoi + ' <button class="lnk" data-x="gpslai">Thử lại ›</button><br><b>Vẫn check-in được</b>: app ghi "Không lấy được vị trí" để quản lý xem ảnh đối chiếu.' }; /* 30/12: máy không cho dùng vị trí thì vẫn chấm được, kèm cảnh báo (đúng quy tắc 23/12) */ setTimeout(() => { if ($('#ov') && S.ck && S.ck.site === site) sbody(chamSheet(S.ck.kind)) }, 1500); return { ok: false, t: 'Đang lấy vị trí…' + (S.gpsLan > 1 ? ' (lần ' + S.gpsLan + ')' : '') } } const kc = kcSite(site); if (!kc) return { ok: true, t: (S.cs[site] || {}).loi ? 'Đã lấy vị trí · tọa độ ' + E(C.sites[site]) + ' trên Sheet bị lỗi nên chưa so khoảng cách. Báo kế toán gắn lại vị trí trong app.' : 'Đã lấy vị trí · ' + E(C.sites[site]) + ' chưa gắn tọa độ nên chưa so khoảng cách' }; return kc.m > kc.max ? { ok: false, t: 'Cách ' + E(C.sites[site]) + ' ' + kc.m + ' m (cho phép ' + kc.max + ' m). Đến quán rồi chấm lại.' } : { ok: true, t: 'Cách ' + E(C.sites[site]) + ' ' + kc.m + ' m · trong bán kính ' + kc.max + ' m' } }
@@ -5443,7 +5444,7 @@ function canh11() {
   const w = document.querySelector('main'); if (!w || w.querySelector(':scope > .h11')) return;
   const ten = S.kt ? (KT.name || 'kế toán') : (MG.name || 'quản lý'); const t = String(ten).trim().split(/\s+/).pop();
   const chao = E(cap(loiQL11().replace(/\{t\}/g, t)));
-  const d = document.createElement('div'); d.className = 'h11'; d.innerHTML = '<div class="cv10 ch10"><p class="loi10">' + chao + '</p></div>';
+  const d = document.createElement('div'); d.className = 'h11'; d.innerHTML = '<div class="cv10 ch10"><p class="loi10' + (typeof LOI11 !== 'undefined' && LOI11.het && Date.now() >= LOI11.het ? ' an11' : '') + '">' + chao + '</p></div>';
   w.prepend(d); /* kiểu Ship: dải tràn viền ngay dưới thanh tiêu đề, cuộn theo trang */
 }
 (function () { const r0 = window.render; window.render = function () { const k = r0.apply(this, arguments); try { canh11() } catch (e) { } return k } })();
@@ -6038,6 +6039,55 @@ window.__cham01 = 0;
   };
 })();
 
+/* 7. 01/01: lịch có ca/cơ sở không khớp trang "Ca" (vd. cơ sở ghi khác mã, ca trống) làm vỡ màn hình (lỗi 'sh.s').
+      Giờ lấy giờ ca cùng tên ở cơ sở khác, hoặc ca mặc định; báo 1 lần vào Nhật ký để sửa dữ liệu. */
+(function () {
+  const O = shOf; let bao = {};
+  shOf = function (x) {
+    let r = null; try { r = x ? O(x) : null } catch (e) { r = null }
+    if (r) return r; if (!x) return undefined;
+    const ids = caTach(x.ca); let t = [];
+    Object.keys(C.shifts || {}).some(st => { t = ids.map(c => (C.shifts[st] || []).find(s => s.id === c)).filter(Boolean); return t.length });
+    const k = (x.site || '?') + '|' + (x.ca || '?');
+    if (!bao[k]) { bao[k] = 1; try { if (LS.get('tk') && !window.DEMO) api('baoLoi', { t: 'SH-01 lịch có cơ sở/ca không có trong trang Ca: ' + k }).catch(() => { }) } catch (e) { } }
+    if (t.length) return { id: x.ca, s: t[0].s, e: t[t.length - 1].e };
+    return { id: x.ca || '?', s: '00:00', e: '00:00' };
+  };
+})();
+
+/* 8. Lời chào trên dải cảnh của quản lý / kế toán / lãnh đạo: chỉ hiện lại khi chạm vào chính dải cảnh, không phải khi chọn ngày. */
+window.__H.unshift(function (e) {
+  const h = e.target.closest && e.target.closest('.h11');
+  if (h && !e.target.closest('.cv10')) { LOI11.bo = Date.now() }
+});
+(function () { const O = loi11Hien; loi11Hien = function () { if (LOI11.bo && Date.now() - LOI11.bo < 400 && LOI11.het) return; return O.apply(this, arguments) } })();
+
+/* 9. Dải ngày: xem được trọn tháng hiện tại (đến ngày cuối tháng); tháng trước vẫn xem được đến hết ngày 10 của tháng mới. */
+minDay = function () { const t = di(S.today); const d = t.getDate() <= 10 ? new Date(t.getFullYear(), t.getMonth() - 1, 1) : new Date(t.getFullYear(), t.getMonth(), 1); return iso(d) };
+maxDay = function () { const t = di(S.today); const cuoi = iso(new Date(t.getFullYear(), t.getMonth() + 1, 0)); const tuanSau = add(mon(S.today), 13); return cuoi > tuanSau ? cuoi : tuanSau };
+
+/* 10. Lời thoại trong hoạt cảnh không "hiện lại" khi chọn ngày:
+       mỗi lần vẽ lại Trang chủ, hoạt cảnh được gắn sang ô mới; trình duyệt chạy lại hiệu ứng hiện/mờ của các câu thoại cũ
+       nên câu đã tắt lại nháy lên. Giờ câu đã tắt bị bỏ hẳn, câu đang nói giữ nguyên, không chạy lại hiệu ứng. */
+(function () {
+  const O = batDau10;
+  batDau10 = function (box) {
+    try {
+      if (SC10.el && SC10.chay) SC10.el.querySelectorAll('.thoai10 > *').forEach(n => { if (n.classList.contains('het')) n.remove(); else { n.style.animation = 'none'; n.style.transition = 'none' } });
+    } catch (e) { }
+    const r = O.apply(this, arguments);
+    try { requestAnimationFrame(() => { SC10.el && SC10.el.querySelectorAll('.thoai10 > *').forEach(n => { n.style.transition = '' }) }) } catch (e) { }
+    return r;
+  };
+})();
+
+/* 11. Ca không có trong lịch (chấm công ngoài lịch, ca trống): hiện "Ca bổ sung", không hiện "Ca · 00:00–00:00" */
+(function () {
+  const O = shOf;
+  shOf = function (x) { if (x && !String(x.ca || '').trim()) return { id: '', s: '--:--', e: '--:--', bs: true }; return O.apply(this, arguments) };
+  const N = nut10; nut10 = function (a, x, sh) { let h = N.call(this, a, x, sh && sh.bs ? null : sh); try { if (x && sh && !sh.bs && caTach(x.ca).length > 1) h = h.split('Ca ' + x.ca + ' · ').join('Ca ' + caTach(x.ca).join(' + ') + ' · ') } catch (e) { } return h };
+})();
+
 /* 27/12: tháng đang chốt và hạn theo Cài đặt (thay cho số cố định của bản chạy thử) */
 /* Kỳ đang chốt: đến hết ngày trả lương (Cài đặt NGAY_TRA_LUONG) vẫn là tháng trước, sau đó là tháng này */
 function KYM(t){t=t||((typeof S!=='undefined'&&S.today)||new Date().toISOString().slice(0,10));var c=(typeof RT!=='undefined'&&RT.d&&RT.d.cfg)||{};var tra=+c.traLuong||10;var y=+t.slice(0,4),m=+t.slice(5,7);if(+t.slice(8,10)<=tra){m--;if(m<1){m=12;y--}}return y+'-'+(m<10?'0':'')+m}
@@ -6052,6 +6102,6 @@ function bsCho28(){try{return bsAll().filter(r=>r.id===C.meId&&!r.dec).length}ca
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update().catch(function(){})})}).catch(function(){});
 /* 28/12: mở app luôn chạy bản code mới nhất. Bản trên máy khác bản trên mạng thì tải lại 1 lần */
-window.APPV='e276d529fc';
+window.APPV='1d6521c59f';
 function kiemBan(){if(navigator.onLine===false)return;fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/const V = '[a-z]+-([^']+)'/);if(!m||m[1]===APPV)return;var k='jrl_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}Promise.all(['./index.html','./config.js'].map(function(u){return fetch(u,{cache:'reload'}).catch(function(){})})).then(function(){return navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(function(r){return r&&r.update()})}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
 kiemBan();document.addEventListener('visibilitychange',function(){if(!document.hidden)kiemBan()});</script></body></html>
