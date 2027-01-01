@@ -1282,6 +1282,20 @@ body::before{display:none!important}
 .segY.segD3{display:flex!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:4px}
 .segY.segD3::-webkit-scrollbar{display:none}
 .segY.segD3 button{flex:0 0 auto;white-space:nowrap;padding-left:14px;padding-right:14px}
+
+/* 01/01: Tra cứu khách */
+.kh4moi{border:1.5px dashed #E05A5A;background:#FDEDED;color:#B3261E;border-radius:14px;padding:10px 12px;font-size:13px;margin:4px 0 12px}
+.kh4moi b{color:#B3261E}
+.kh4h{display:flex;align-items:baseline;gap:8px;margin:14px 0 8px;padding-left:8px;border-left:4px solid #6C8FD0}.kh4h b{font-size:15px;text-transform:uppercase}.kh4h span{font-size:12.5px;color:#7A6250}
+.kh4g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kh4c{background:#FFFBF5;border:1.5px solid #E8D9C5;border-radius:12px;padding:7px 9px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.kh4c b{font-size:12.5px;font-weight:700;line-height:1.3;word-break:break-word}.kh4c b i{font-style:normal;color:#8A7260;font-weight:600;font-size:11.5px}.kh4c b em{font-style:normal;font-size:10px;font-weight:700;background:#E3ECF8;color:#1E4E8C;border-radius:999px;padding:1px 6px;vertical-align:1px;white-space:nowrap}.kh4c b em.m{background:#D93B3B;color:#fff}
+.kh4c small{font-size:11.5px;color:#5C3A22;line-height:1.35}.kh4c.rong{grid-column:1/-1}
+.kh4t{display:flex;gap:4px;flex-wrap:wrap}.kh4t em{font-style:normal;font-size:11px;font-weight:700;background:#E3ECF8;color:#1E4E8C;border-radius:999px;padding:2px 8px}
+.kh4t em.m{background:#D93B3B;color:#fff}
+.kh4c.moi{border-color:#E05A5A;background:#FDEDED}.kh4c.moi b,.kh4c.moi small{color:#B3261E}
+.chip.kh4cm{border-color:#F1A7A7;background:#FDEDED;color:#B3261E}.chip.kh4cm.on{background:#B3261E;color:#fff}
+.kh4t em.k{background:#F1ECE6;color:#7A6250}.kh4t em.p{background:#E3F1E8;color:#1F6B3F}
 </style></head><body><div id="app"></div><script src="config.js"></script><script>if(/(^|[?&#])demo/.test((location.search||"").slice(1)+"&"+(location.hash||"").slice(1)))document.write('<script src="demo.js"><\/script>')</script><script>window.__H=[];window.addEventListener('click',function(e){for(var i=0;i<__H.length;i++){if(__H[i](e)===false){e.stopImmediatePropagation();e.preventDefault();return}}},true);
 function yOf(m){var t=(typeof S!=='undefined'&&S.today)||new Date().toISOString().slice(0,10);var y=+t.slice(0,4),c=+t.slice(5,7);return m>c?y-1:y}
 function M3(){var t=(typeof S!=='undefined'&&S.today)||new Date().toISOString().slice(0,10);var c=+t.slice(5,7);return [c-2,c-1,c].map(function(x){return x<1?x+12:x})}
@@ -1323,7 +1337,7 @@ staff:[{id:'BH001',name:'Phạm Ngọc Mai',site:'DVN',role:'Nhân viên bán h�
 logo:'<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9"/><path d="M3 9c0 1.4 1.1 2.5 2.5 2.5S8 10.4 8 9c0 1.4 1.1 2.5 2.5 2.5S13 10.4 13 9c0 1.4 1.1 2.5 2.5 2.5S18 10.4 18 9c0 1.4 1.1 2.5 2.5 2.5"/><path d="M4.5 11.3V20h15v-8.7"/><path d="M9.5 20v-4.5h5V20"/></svg>',
 rulesBook:[
 ['1. Giờ giấc và ca làm',['Có mặt trước giờ ca 10 phút để nhận bàn giao.','Check-in/out đúng giờ thực tế tại quán; không chấm công hộ.','Muộn: báo quản lý trước ít nhất 30 phút; xin muộn có phép tối đa 3 lần/tháng.','Đổi ca: báo trước 3 ngày và có người thay.','Làm thêm: check-out xong gửi bổ sung giờ; quản lý duyệt mới tính.']],
-['2. Việc trong ca',['NV1: đơn, bill, ship, sổ, chứng từ, bàn giao. NV2: bánh, gói, tồn, tủ, vệ sinh. Ca một người: nhận cả hai vai.','Đầu ca (15 phút đầu ca):','· Đọc bàn giao, đếm tồn, kiểm tủ bánh: bánh xấu, lỗi, không đều thì để riêng, chụp ảnh, báo quản lý','· Kiểm nhiệt độ tủ và côn trùng','Đơn sáng (chỉ ca A):','· 6h30 ghi và in xong đơn sáng','· Trước 7h gói ít nhất 50% số đơn','· Giao ship lượt 1, lượt 2','Theo đơn (cả ca):','· Đủ bánh: gói trong 15–20 phút; chưa đủ bánh: 30–45 phút','· Bánh quy chưa có: ghi bảng trắng, bàn giao ca sau','· Đơn tỉnh, sỉ, lẻ: quay video lúc đóng hàng, gửi Nhóm 1','Báo cáo:','· Ca A: 9h báo cáo đơn (đã đi, còn tồn, lý do) · 10h báo tồn, date, nguyên vật liệu','· Ca B: 16h báo tồn, date, nguyên vật liệu · 17h báo cáo đơn','· Thứ 2, thứ 5 (ca B): kiểm tồn nguyên vật liệu','Vệ sinh (ca A 11h–11h30 · ca B trước 17h · ca C trước 20h):','· Ca A: lau cửa kính, tủ mát, khu rắc tira, dán nhãn khu bánh quy, quét lau nhà, đổ rác','· Mọi ca: vệ sinh theo lịch hôm nay; việc cần ảnh thì chụp trong app','Cuối ca (20 phút cuối ca):','· Ghi sổ nhập xuất tồn (ca A), đối tồn thực tế với app bán hàng','· Báo cáo bánh hỏng, hủy, NV mua; bánh MÃ HỦY trả bếp','· Vệ sinh khay, xếp hộp nắp theo size, gom túi nilon và bìa, đưa vật dụng, dép lên giá, dọn bàn đóng đơn','· Làm xong mọi việc mới viết bàn giao','Lượt ship: T2–T5 lượt 1 trước 7h15, lượt 2 trước 7h30; T6–CN lượt 1 7h20–7h30, lượt 2 trước 7h45.']],['3. Hàng, tiền, chứng từ',['Thu đúng giá đã duyệt, đúng kênh; không thu vào tài khoản cá nhân.','Tồn chỉ coi là khớp khi số đếm thực tế trùng với app bán hàng. Lệch thì ghi vào bàn giao, không tự bù.','Bánh hỏng, hủy, NV mua: có bill, lý do, ảnh, người chịu trách nhiệm đến cùng.','Bánh nhân viên làm hỏng: xuất bill, nhân viên bồi thường theo giá sỉ.']],
+['2. Việc trong ca',['NV1: đơn, bill, ship, sổ, chứng từ, bàn giao. NV2: bánh, gói, tồn, tủ, vệ sinh. Ca một người: nhận cả hai vai.','Đầu ca (15 phút đầu ca):','· Đọc bàn giao, đếm tồn, kiểm tủ bánh: bánh xấu, lỗi, không đều thì để riêng, chụp ảnh, báo quản lý','· Kiểm nhiệt độ tủ và côn trùng','Đơn sáng (chỉ ca A):','· 6h30 ghi và in xong đơn sáng','· Trước 7h gói ít nhất 50% số đơn','· Giao ship lượt 1, lượt 2','Theo đơn (cả ca):','· Đủ bánh: gói trong 15–20 phút; chưa đủ bánh: 30–45 phút','· Bánh quy chưa có: ghi bảng trắng, bàn giao ca sau','· Đơn tỉnh, sỉ, lẻ: quay video lúc đóng hàng, gửi Nhóm 1','Báo cáo:','· Ca A: 9h báo cáo đơn (đã đi, còn tồn, lý do) · 10h báo tồn, date, nguyên vật liệu','· Ca B: 16h báo tồn, date, nguyên vật liệu · 17h báo cáo đơn','· Thứ 2, thứ 5 (ca B): kiểm tồn nguyên vật liệu','Vệ sinh (ca A 11h–11h30 · ca B trước 17h · ca C trước 20h):','· Ca A: lau cửa kính, tủ mát, khu rắc tira, dán nhãn khu bánh quy, quét lau nhà, đổ rác','· Mọi ca: vệ sinh theo lịch hôm nay; việc cần ảnh thì chụp trong app','Cuối ca (20 phút cuối ca):','· Ghi sổ nhập xuất tồn qua app bán hàng (mọi ca), đối tồn thực tế với app bán hàng','· Báo cáo bánh hỏng, hủy, NV mua; bánh MÃ HỦY trả bếp','· Vệ sinh khay, xếp hộp nắp theo size, gom túi nilon và bìa, đưa vật dụng, dép lên giá, dọn bàn đóng đơn','· Làm xong mọi việc mới viết bàn giao','Lượt ship: T2–T5 lượt 1 trước 7h15, lượt 2 trước 7h30; T6–CN lượt 1 7h20–7h30, lượt 2 trước 7h45.']],['3. Hàng, tiền, chứng từ',['Thu đúng giá đã duyệt, đúng kênh; không thu vào tài khoản cá nhân.','Tồn chỉ coi là khớp khi số đếm thực tế trùng với app bán hàng. Lệch thì ghi vào bàn giao, không tự bù.','Bánh hỏng, hủy, NV mua: có bill, lý do, ảnh, người chịu trách nhiệm đến cùng.','Bánh nhân viên làm hỏng: xuất bill, nhân viên bồi thường theo giá sỉ.']],
 ['4. Bàn giao ca',['Điền đủ các mục trong app, mục không có thì bấm "Không".','Một ca chỉ cần một người viết bàn giao; người còn lại xem kết quả.','Người vào ca sau bấm "Đã đọc".']],
 ['5. Thưởng và lỗi',['Thưởng (xét cuối tháng):','· Chuyên cần 100.000: không lỗi giờ giấc, luôn đến trước giờ ca 10 phút','· Ca A: 5–11 công 50.000 · 12–17 công 100.000 · từ 18 công 200.000 (vào đúng 6h00)','· Giờ làm: 180–200 giờ 100.000 · trên 200 giờ 200.000','· Vệ sinh 100.000 · Trả đơn đúng giờ 200.000 (quản lý chốt)','· Đi đơn sớm: đúng giờ lượt chuẩn (mức tiền đang chờ chốt)','Mỗi lỗi trừ 50.000 vào tiền thưởng (không trừ lương) và mất khoản thưởng liên quan đến lỗi đó.','Mất toàn bộ thưởng tháng: muộn trên 30 phút hoặc bỏ ca; ca không hoàn thành mà không ghi lý do; từ 3 lỗi trở lên.']]],
 pdfs:[['Quy định bán hàng','Giờ giấc, chấm công, lịch, lương, thưởng và lỗi'],['Việc trong ca','Mốc giờ, 28 việc CV01–CV28, lịch vệ sinh, bàn giao'],['Hướng dẫn dùng app','Cài app, đăng nhập, chấm công, bàn giao, xin nghỉ']],
@@ -1332,8 +1346,8 @@ docs:[{t:'Khách quen và mã khách',s:'Mã, tên, SĐT, giá riêng',cols:['M�
 {t:'Bảng giá và VAT',s:'Giá đã duyệt, áp dụng từ 01/12',cols:['Món','Giá lẻ','Giá sỉ'],rows:[['Tiramisu hộp','65.000','55.000'],['Bánh mì hoa cúc','85.000','72.000']]},
 {t:'Mã ship và cách đi đơn',s:'Có phiếu / không phiếu',cols:['Loại','Cách làm'],rows:[['Đơn có phiếu','In phiếu, kẹp vào túi'],['Đơn không phiếu','Ghi mã ship lên túi']]}],
 /* Danh sách việc CV01–CV28 theo quy chế. m = mốc; ca = ca áp dụng; vai = người chính; anh = cần ảnh/video */
-moc:{dau:['Đầu ca','5h50 – 6h15','11h50 – 12h15','15h50 – 16h15'],don:['Đơn sáng','6h30 – 8h'],theodon:['Theo đơn','cả ca'],bc:['Báo cáo','9h · 10h','16h · 17h'],vs:['Vệ sinh','11h – 11h30','trước 17h','trước 20h'],cuoi:['Cuối ca','11h30 – 11h50','16h45 – 17h','19h40 – 20h']},
-tasks:[["CV01", "Đếm tồn đầu ca, kiểm tủ bánh (bánh xấu, lỗi, không đều → báo quản lý)", "dau", "NV2", "ABC", 1],["CV02", "Kiểm nhiệt độ tủ và côn trùng", "dau", "NV2", "ABC", 0],["CV03", "Ghi và in xong đơn sáng", "don", "NV1", "A", 0],["CV04", "Gói ít nhất 50% số đơn trước 7h", "don", "NV2", "A", 0],["CV05", "Giao ship lượt 1 / lượt 2", "don", "NV1", "A", 0],["CV06", "Đơn nhận trong ca: đủ bánh gói 15–20 phút, chưa đủ 30–45 phút", "theodon", "NV2", "ABC", 0],["CV07", "Đơn bánh quy chưa có bánh: ghi bảng trắng, bàn giao ca sau", "theodon", "NV2", "ABC", 0],["CV08", "Đơn tỉnh, sỉ, lẻ: quay video đóng hàng, gửi Nhóm 1", "theodon", "NV2", "ABC", 1],["CV09", "Báo cáo ca về đơn: đã đi, còn tồn, lý do (9h ca A · 17h ca B)", "bc", "NV1", "AB", 0],["CV10", "Báo tồn, date, nguyên vật liệu (10h · 16h)", "bc", "NV2", "AB", 0],["CV11", "Kiểm tồn nguyên vật liệu (thứ 2, thứ 5)", "bc", "NV2", "B", 0],["CV12", "Lau cửa kính", "vs", "NV2", "A", 1],["CV13", "Vệ sinh tủ mát", "vs", "NV2", "A", 1],["CV14", "Vệ sinh khu rắc tira", "vs", "NV2", "A", 1],["CV15", "Dán nhãn khu bánh quy", "vs", "NV2", "A", 0],["CV16", "Vệ sinh theo lịch hôm nay", "vs", "NV2", "ABC", 1],["CV17", "Quét, lau nhà", "vs", "NV2", "A", 1],["CV18", "Đổ thùng rác, thay túi", "vs", "NV1", "A", 0],["CV19", "Ghi sổ nhập xuất tồn (qua app bán hàng)", "cuoi", "NV1", "A", 0],["CV20", "Đối tồn cuối ca: thực tế – app bán hàng", "cuoi", "NV1", "ABC", 0],["CV21", "Báo cáo bánh hỏng, hủy, NV mua", "cuoi", "NV1", "ABC", 0],["CV22", "Bánh MÃ HỦY trả bếp", "cuoi", "NV2", "ABC", 0],["CV23", "Vệ sinh khay", "cuoi", "NV2", "ABC", 0],["CV24", "Xếp hộp, nắp theo size", "cuoi", "NV2", "ABC", 0],["CV25", "Gom và phân loại túi nilon cũ, bìa", "cuoi", "NV2", "ABC", 0],["CV26", "Đưa vật dụng, dép lên giá", "cuoi", "NV2", "ABC", 0],["CV27", "Dọn bàn đóng đơn, cửa, khu kế toán", "cuoi", "NV1", "ABC", 0],["CV28", "Bàn giao đơn và chứng từ (viết bàn giao)", "cuoi", "NV1", "ABC", 0]],
+moc:{dau:['Đầu ca','5h50 – 6h15','11h50 – 12h15','15h50 – 16h15'],don:['Đơn sáng','6h30 – 8h'],theodon:['Theo đơn','cả ca'],bc:['Báo cáo','9h · 10h','16h · 17h'],vs:['Vệ sinh','11h – 11h30','trước 17h','trước 20h'],cuoi:['Cuối ca','11h40 – 12h','17h10 – 17h30','19h40 – 20h']},
+tasks:[["CV01", "Đếm tồn đầu ca, kiểm tủ bánh (bánh xấu, lỗi, không đều → báo quản lý)", "dau", "NV2", "ABC", 1],["CV02", "Kiểm nhiệt độ tủ và côn trùng", "dau", "NV2", "ABC", 0],["CV03", "Ghi và in xong đơn sáng", "don", "NV1", "A", 0],["CV04", "Gói ít nhất 50% số đơn trước 7h", "don", "NV2", "A", 0],["CV05", "Giao ship lượt 1 / lượt 2", "don", "NV1", "A", 0],["CV06", "Đơn nhận trong ca: đủ bánh gói 15–20 phút, chưa đủ 30–45 phút", "theodon", "NV2", "ABC", 0],["CV07", "Đơn bánh quy chưa có bánh: ghi bảng trắng, bàn giao ca sau", "theodon", "NV2", "ABC", 0],["CV08", "Đơn tỉnh, sỉ, lẻ: quay video đóng hàng, gửi Nhóm 1", "theodon", "NV2", "ABC", 1],["CV09", "Báo cáo ca về đơn: đã đi, còn tồn, lý do (9h ca A · 17h ca B)", "bc", "NV1", "AB", 0],["CV10", "Báo tồn, date, nguyên vật liệu (10h · 16h)", "bc", "NV2", "AB", 0],["CV11", "Kiểm tồn nguyên vật liệu (thứ 2, thứ 5)", "bc", "NV2", "B", 0],["CV12", "Lau cửa kính", "vs", "NV2", "A", 1],["CV13", "Vệ sinh tủ mát", "vs", "NV2", "A", 1],["CV14", "Vệ sinh khu rắc tira", "vs", "NV2", "A", 1],["CV15", "Dán nhãn khu bánh quy", "vs", "NV2", "A", 0],["CV16", "Vệ sinh theo lịch hôm nay", "vs", "NV2", "ABC", 1],["CV17", "Quét, lau nhà", "vs", "NV2", "A", 1],["CV18", "Đổ thùng rác, thay túi", "vs", "NV1", "A", 0],["CV19", "Ghi sổ nhập xuất tồn (qua app bán hàng)", "cuoi", "NV1", "ABC", 0],["CV20", "Đối tồn cuối ca: thực tế – app bán hàng", "cuoi", "NV1", "ABC", 0],["CV21", "Báo cáo bánh hỏng, hủy, NV mua", "cuoi", "NV1", "ABC", 0],["CV22", "Bánh MÃ HỦY trả bếp", "cuoi", "NV2", "ABC", 0],["CV23", "Vệ sinh khay", "cuoi", "NV2", "ABC", 0],["CV24", "Xếp hộp, nắp theo size", "cuoi", "NV2", "ABC", 0],["CV25", "Gom và phân loại túi nilon cũ, bìa", "cuoi", "NV2", "ABC", 0],["CV26", "Đưa vật dụng, dép lên giá", "cuoi", "NV2", "ABC", 0],["CV27", "Dọn bàn đóng đơn, cửa, khu kế toán", "cuoi", "NV1", "ABC", 0],["CV28", "Bàn giao đơn và chứng từ (viết bàn giao)", "cuoi", "NV1", "ABC", 0]],
 vsDow:{1:'Lau cửa; giá xe bánh; tủ đông',2:'Chà sân ngoài; phân loại hộp/nắp; tủ đông',3:'Lau cửa; giá xe bánh; tủ đông',4:'Cọ dép; tủ đông',5:'Lau thùng hộp/nắp; fill hộp nắp; tủ đông',6:'Tủ đông',0:'Tủ đông'},
 bgItems:['Đơn xuất chưa hoàn tất','Đơn đã gói chờ shipper','Đơn sỉ, lẻ, sinh nhật, bánh quy còn dở','Sổ đi đơn','Hóa đơn, giấy tờ, chứng từ','Bill hủy, bill trả','Bánh hỏng, NV làm hỏng, NV mua','Lô nhập chưa kiểm, thiếu / thừa','Tồn lệch (thực tế – app bán hàng)','Vệ sinh, vật tư, thiết bị, việc khác'],
 ship:['Linh','Phi','Huy','Toàn','Đức','Nam','Khoa','Sơn'],shipCa:[['A','07:00','11:00'],['B','11:00','15:00'],['C','15:00','19:00']]};
@@ -2027,7 +2041,7 @@ const hsh=s=>{let r=0;for(const c of s)r=(r*31+c.charCodeAt(0))%9973;return r};
 function bsAll(){const L=[];for(const k in ATT){const [id,d]=k.split('|');if(d<minDay()||d>=S.today)continue;const x=SCH[k];if(!x)continue;const ov=ATT[k].out-toM(shOf(x).e);if(ov>15){const dec=S.q.bs[k]||(d<'2026-12-14'?{st:hsh(k)%5===0?'mot':'du',v:hsh(k)%5===0?Math.round(ov/2):ov}:null);L.push({k,id,day:d,x,ov,xin:ov,dec,ly:['Khách đặt bánh sinh nhật sát giờ','Ở lại gói đơn sỉ','Chờ shipper lượt cuối','Kiểm tồn cuối ca lâu'][hsh(k)%4]})}}return L.sort((a,b)=>a.day<b.day?1:-1)}
 function lateAll(){const L=[];for(const k in ATT){const [id,d]=k.split('|');if(d<minDay()||d>=S.today)continue;const x=SCH[k];if(!x)continue;const lt=ATT[k].in-toM(shOf(x).s);if(lt>0){const dec=S.q.late[k]||(d<'2026-12-14'?{st:lt>10?'phat':'mien',v:lt>10?50000:0}:null);L.push({k,id,day:d,x,lt,dec})}}return L.sort((a,b)=>a.day<b.day?1:-1)}
 function missAll(){const L=[];for(const k in SCH){const [id,d]=k.split('|');if(d<add(S.today,-14)||d>=S.today)continue;if(!ATT[k])L.push({k,id,day:d,x:SCH[k]})}return L.sort((a,b)=>a.day<b.day?1:-1)}
-const nPend=()=>bsAll().filter(r=>!r.dec).length+lateAll().filter(r=>!r.dec).length;
+const nPend=()=>bsAll().filter(r=>!r.dec).length+lateAll().filter(r=>!r.dec).length+(typeof nPend03==='function'?nPend03():0);
 /* ---------- khung quản lý ---------- */
 const QNAV=[['qhom','sun','Hôm nay'],['qduyet','check','Duyệt'],['qbc','chart','Báo cáo'],['lich','cal','Lịch'],['qviec','book','Việc mẫu']];
 function qHeader(){return '<header class="hd"><button class="who" data-x="qacct" aria-label="Tài khoản"><span class="av">H</span><span style="min-width:0"><b>'+E(MG.name)+'</b><small>'+E(MG.role)+' · ĐVN · Trại Cá</small></span></button><div class="hdr"><div class="ics"><button class="ib" data-x="book" aria-label="Sổ tay">'+ico('book',19)+'</button><button class="ib" data-x="qtin" aria-label="Tin nhắn">'+ico('bell',19)+'<span class="dot">3</span></button></div><button class="upd" data-x="upd">↻ Cập nhật '+S.upd+'</button></div></header>'}
@@ -5158,7 +5172,7 @@ function nap(d) {
   });
   S.twoCa = !!RT.sch2[C.meId + '|' + d.today]; S.caI = 0;
   if (mine.length) { if (S.twoCa && mine[0].out != null) { S.caI = 1; S.attDone = [Object.assign({}, mine[0])]; if (mine[1]) S.att[d.today] = Object.assign({}, mine[1]) } else S.att[d.today] = Object.assign({ early10: mine[mine.length - 1].early ? 10 : 0 }, mine[mine.length - 1]) }
-  C.pdfs = ((d.cfg || {}).sotay || []).map(x => [x[0], x[2] || 'Tài liệu PDF', x[1]]); if (S.q) S.q.conv = {};
+  C.pdfs = ((d.cfg || {}).sotay || []).map(x => [x[0], x[2] || 'Tài liệu PDF', x[1]]); C.docs = []; window.KHACH04 = (d.cfg || {}).khach || []; window.KHD04 = (d.cfg || {}).khd || []; window.TEN_KHACH04 = (d.cfg || {}).tenKhach || 'Khách thu COD'; if (S.q) S.q.conv = {};
   RT.vc = d.vc; S.ts = {}; const myX = sch(C.meId, d.today); const myA = S.att[d.today] || {}; d.vc.forEach(r => { if (r.d === d.today && myX && r.site === (myA.site || myX.site) && (r.ca === myX.ca || caTach(myX.ca).includes(r.ca))) S.ts[tkey(r.d, r.id)] = { st: r.st, by: r.by, at: r.at, note: r.note, img: r.img, aiD: r.aiD, aiN: r.aiN } });
   RT.bg = d.bg; const myS = (S.caI && RT.sch2 && RT.sch2[C.meId + '|' + d.today]) || sch(C.meId, d.today) || {}; const cc = caChot(myS); S.bgv = {}; S.bgDone = null; S.bgNhap = null; const bgM = d.bg.find(b => b.day === d.today && b.by === C.meId && (!cc || b.ca === cc)); if (bgM) { S.bgv = Object.assign({}, bgM.items); if (bgM.nhap) S.bgNhap = bgM.at; else S.bgDone = bgM.at }
   // tin nhắn của nhân viên
@@ -6441,7 +6455,7 @@ function mauViec03(a, b) { return '<b style="color:' + (a < b ? '#B3261E' : '#1B
     h = h.replace(/<div class="segY( segW)?">/, '<div class="segY segD3">');
     if (!rieng) return h;
     const j = h.indexOf('</div>', h.indexOf('<div class="segY')) + 6; const dau = h.slice(0, j);
-    const card = d === 3 ? (theQuenRaQL02() || '<div class="card"><p class="sm mute">Không có ca nào quên check-out.</p></div>') : (somCard29() || '<div class="card"><p class="sm mute">Không có ai về sớm.</p></div>');
+    const card = d === 3 ? theoThang03('quenRaQL02', theQuenRaQL02, r => (r.x && r.x.st !== 'cho') || (!r.x && S.today > add(r.d, 3)), 'Không có ca nào quên check-out', 3) : theoThang03('somAll29', somCard29, r => !!r.dec, 'Không có ai về sớm', 4);
     return dau + card + '</div>';
   };
 })();
@@ -6478,6 +6492,78 @@ function viecThieu03() { const a = S.att[S.today] || {}; const x = sch(C.meId, S
   const A = api; api = function (a, o) { try { if (a === 'chamCong' && o && o.kind === 'out' && S.ck && String(S.ck.vcLy || '').trim()) o.ghiViec = String(S.ck.vcLy).trim() } catch (e) { } return A.apply(this, arguments) };
 })();
 
+/* 01/01 (22h50): Quên check-out và Về sớm chia theo tháng như các tab khác:
+   tháng này hiện đầy đủ; tháng trước gom thành 1 dòng "Tháng '+THG()+'" bấm mở, giữ đến hết ngày 15 tháng này rồi ẩn
+   (còn mục chờ duyệt thì vẫn hiện đến khi xử lý xong). */
+function theoThang03(ten, cardFn, xong, rong, seg) {
+  const goc = window[ten]; const all = goc(); const t = S.today; const cm = t.slice(0, 7);
+  const pd = new Date(t + 'T12:00:00'); pd.setDate(1); pd.setMonth(pd.getMonth() - 1); const pm = pd.getFullYear() + '-' + pad(pd.getMonth() + 1);
+  const cur = all.filter(r => r.d.slice(0, 7) === cm), prev = all.filter(r => r.d.slice(0, 7) === pm);
+  const ve = L => { window[ten] = () => L; try { return cardFn() } finally { window[ten] = goc } };
+  let h = cur.length ? ve(cur) : '<div class="card"><p class="sm mute">Tháng ' + (+cm.slice(5)) + ': ' + rong.toLowerCase() + '.</p></div>';
+  const conCho = prev.some(r => !xong(r));
+  if (prev.length && (+t.slice(8) <= 15 || conCho)) {
+    const k = 'qm' + (+pm.slice(5)) + '_' + seg; const open = !!S.open[k] || (conCho && S.open[k] === undefined); const n = prev.filter(xong).length;
+    let inner = ve(prev).replace(/<div class="ch">[\s\S]*?<\/div>/, '').replace(/<p class="hint"[\s\S]*?<\/p>/, '');
+    h += '<div class="wkg"><button class="wkh" data-open="' + k + '" data-cur="' + (open ? 1 : 0) + '"><b>Tháng ' + (+pm.slice(5)) + '</b><span class="okp">' + (conCho ? '⏳ còn ' + (prev.length - n) + ' chờ' : '✓ đã xử lý ' + n + '/' + prev.length) + '</span><span class="cnt">' + (conCho ? 'cần xử lý ' : 'ẩn sau 15/' + (+cm.slice(5)) + ' ') + (open ? '▴' : '▾') + '</span></button>' + (open ? '<div class="wkb2">' + inner + '</div>' : '') + '</div>';
+  }
+  return h;
+}
+
+/* ===== 01/01 (23h): Sổ tay → bảng Tra cứu khách (lấy từ trang "Tra cứu khách" của Google Sheet), bỏ các bảng mẫu ===== */
+function bo04(x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase() }
+(function () { const B = bookSheet; bookSheet = function () { let h = B.apply(this, arguments); try {
+  const L = window.KHACH04 || []; const nut = '<button class="doc" data-kh04="1"><span class="di" style="background:#E3ECF8;color:#1E4E8C">BẢNG</span><span class="g" style="flex:1"><b>' + E(window.TEN_KHACH04 || 'Khách thu COD') + '</b><small class="mute" style="display:block">' + (L.length ? L.length + ' khách · gõ tên để tìm' : 'Chưa có khách nào trong trang Khách thu COD') + '</small></span>›</button>';
+  const t = document.createElement('template'); t.innerHTML = h; const cards = [...t.content.querySelectorAll('.card')]; const c = cards.find(x => { const k = x.querySelector('h3'); return k && /Tài liệu/.test(k.textContent) });
+  const K2 = window.KHD04 || []; const nut2 = '<button class="doc" data-khd04="1"><span class="di" style="background:#E3ECF8;color:#1E4E8C">BẢNG</span><span class="g" style="flex:1"><b>Khách lấy hóa đơn</b><small class="mute" style="display:block">' + (K2.length ? K2.length + ' khách · VAT trên bill, phiếu giao hàng' : 'Chưa có khách nào trong trang Khách lấy hóa đơn') + '</small></span>›</button>'; const nutAll = nut + nut2;
+  if (c) c.insertAdjacentHTML('beforeend', nutAll); else t.content.appendChild(document.createRange().createContextualFragment('<div class="card"><h3>Tài liệu đính kèm</h3>' + nutAll + '</div>'));
+  h = t.innerHTML } catch (e) { } return h } })();
+function khList04() {
+  const L = window.KHACH04 || []; const q = bo04(S.khq04 || ''); const f = S.khf04 || 'all'; const vat = x => /vat/i.test(x.n);
+  const loc = L.filter(x => (f === 'all' || (f === 'moi' ? x.moi : vat(x))) && (!q || bo04(x.t + ' ' + x.g).indexOf(q) >= 0));
+  let h = ''; const moi = L.filter(x => x.moi);
+  if (moi.length && !q && f === 'all') h += '<div class="kh4moi">🔴 <b>' + moi.length + ' khách mới thêm:</b> ' + moi.map(x => E(x.t)).join(' · ') + '</div>';
+  if (!loc.length) return h + '<p class="sm mute" style="text-align:center;padding:16px 0">' + (L.length ? 'Không tìm thấy khách nào.' : 'Chưa có khách nào. Quản lý hoặc kế toán thêm dòng trong trang "Khách thu COD" của Google Sheet.') + '</p>';
+  h += '<div class="kh4g">' + loc.map((x, k) => '<div class="kh4c' + (x.moi ? ' moi' : '') + (x.g && x.g.length > 30 ? ' rong' : '') + '"><b><i>' + (k + 1) + '.</i> ' + E(x.t) + (vat(x) ? ' <em>VAT</em>' : '') + (x.moi ? ' <em class="m">MỚI</em>' : '') + '</b>' + (x.g ? '<small>' + E(x.g) + '</small>' : '') + '</div>').join('') + '</div>';
+  return h + '<p class="sm mute" style="text-align:center;margin-top:10px">Khách bôi đỏ là ' + moi.length + ' khách mới thêm gần nhất. Danh sách khách thu COD do quản lý, kế toán cập nhật trong Google Sheet.</p>';
+}
+function khSheet04() {
+  const L = window.KHACH04 || []; const f = S.khf04 || 'all'; const nv = L.filter(x => /vat/i.test(x.n)).length, nm = L.filter(x => x.moi).length;
+  const chip = (k, t) => '<button class="chip' + (f === k ? ' on' : '') + (k === 'moi' ? ' kh4cm' : '') + '" data-khf04="' + E(k) + '">' + t + '</button>';
+  sheet(window.TEN_KHACH04 || 'Khách thu COD', '<input class="i" id="khq04" type="search" placeholder="🔍 Tìm tên khách (gõ không dấu cũng được)" value="' + E(S.khq04 || '') + '" autocomplete="off"><div class="chips mt">' + chip('all', 'Tất cả ' + L.length) + (nv ? chip('vat', 'Có VAT ' + nv) : '') + (nm ? chip('moi', 'Mới ' + nm) : '') + '</div><div id="khl04" class="mt">' + khList04() + '</div>');
+}
+window.__H.unshift(function (e) {
+  const b = e.target.closest && e.target.closest('[data-kh04],[data-khf04]'); if (!b) return;
+  if (b.dataset.kh04) { S.khq04 = ''; S.khf04 = 'all'; khSheet04(); return false }
+  S.khf04 = b.dataset.khf04; document.querySelectorAll('[data-khf04]').forEach(x => x.classList.toggle('on', x === b)); const l = document.getElementById('khl04'); if (l) l.innerHTML = khList04(); return false;
+});
+document.addEventListener('input', e => { if (e.target && e.target.id === 'khq04') { S.khq04 = e.target.value; const l = document.getElementById('khl04'); if (l) l.innerHTML = khList04() } });
+
+/* 01/01 (23h): số đỏ ở tab Duyệt cộng thêm quên check-out nhân viên đã xin (chờ duyệt) và về sớm chưa xác nhận */
+function nPend03() { let n = 0; try { if (typeof quenRaQL02 === 'function') n += quenRaQL02().filter(r => r.x && r.x.st === 'cho').length; if (typeof somAll29 === 'function') n += somAll29().filter(r => !r.dec).length } catch (e) { } return n }
+
+/* 01/01 (23h15): bảng Khách lấy hóa đơn */
+function khdList04() {
+  const L = window.KHD04 || []; const q = bo04(S.khdq04 || ''); const f = S.khdf04 || 'all';
+  const loc = L.filter(x => (f === 'all' || (f === 'moi' ? x.moi : f === 'vat' ? x.vat : x.phieu)) && (!q || bo04(x.t + ' ' + x.g).indexOf(q) >= 0));
+  let h = ''; const moi = L.filter(x => x.moi);
+  if (moi.length && !q && f === 'all') h += '<div class="kh4moi">🔴 <b>' + moi.length + ' khách mới thêm:</b> ' + moi.map(x => E(x.t)).join(' · ') + '</div>';
+  if (!loc.length) return h + '<p class="sm mute" style="text-align:center;padding:16px 0">' + (L.length ? 'Không tìm thấy khách nào.' : 'Chưa có khách nào. Quản lý hoặc kế toán thêm dòng trong trang "Khách lấy hóa đơn" của Google Sheet.') + '</p>';
+  h += '<div class="kh4g">' + loc.map((x, k) => '<div class="kh4c' + (x.moi ? ' moi' : '') + (x.g && x.g.length > 30 ? ' rong' : '') + '"><b><i>' + (k + 1) + '.</i> ' + E(x.t) + (x.moi ? ' <em class="m">MỚI</em>' : '') + '</b><span class="kh4t">' + (x.vat ? '<em>VAT trên bill</em>' : '<em class="k">Không VAT trên bill</em>') + (x.phieu ? '<em class="p">In phiếu giao hàng</em>' : '') + '</span>' + (x.g ? '<small>' + E(x.g) + '</small>' : '') + '</div>').join('') + '</div>';
+  return h + '<p class="sm mute" style="text-align:center;margin-top:10px">Khách bôi đỏ là ' + moi.length + ' khách mới thêm gần nhất. Danh sách do quản lý, kế toán cập nhật trong Google Sheet.</p>';
+}
+function khdSheet04() {
+  const L = window.KHD04 || []; const f = S.khdf04 || 'all'; const nv = L.filter(x => x.vat).length, np = L.filter(x => x.phieu).length, nm = L.filter(x => x.moi).length;
+  const chip = (k, t) => '<button class="chip' + (f === k ? ' on' : '') + (k === 'moi' ? ' kh4cm' : '') + '" data-khdf04="' + k + '">' + t + '</button>';
+  sheet('Khách lấy hóa đơn', '<input class="i" id="khdq04" type="search" placeholder="🔍 Tìm tên khách (gõ không dấu cũng được)" value="' + E(S.khdq04 || '') + '" autocomplete="off"><div class="chips mt">' + chip('all', 'Tất cả ' + L.length) + (nv ? chip('vat', 'VAT trên bill ' + nv) : '') + (np ? chip('phieu', 'In phiếu ' + np) : '') + (nm ? chip('moi', 'Mới ' + nm) : '') + '</div><div id="khdl04" class="mt">' + khdList04() + '</div>');
+}
+window.__H.unshift(function (e) {
+  const b = e.target.closest && e.target.closest('[data-khd04],[data-khdf04]'); if (!b) return;
+  if (b.dataset.khd04) { S.khdq04 = ''; S.khdf04 = 'all'; khdSheet04(); return false }
+  S.khdf04 = b.dataset.khdf04; document.querySelectorAll('[data-khdf04]').forEach(x => x.classList.toggle('on', x === b)); const l = document.getElementById('khdl04'); if (l) l.innerHTML = khdList04(); return false;
+});
+document.addEventListener('input', e => { if (e.target && e.target.id === 'khdq04') { S.khdq04 = e.target.value; const l = document.getElementById('khdl04'); if (l) l.innerHTML = khdList04() } });
+
 /* 27/12: tháng đang chốt và hạn theo Cài đặt (thay cho số cố định của bản chạy thử) */
 /* Kỳ đang chốt: đến hết ngày trả lương (Cài đặt NGAY_TRA_LUONG) vẫn là tháng trước, sau đó là tháng này */
 function KYM(t){t=t||((typeof S!=='undefined'&&S.today)||new Date().toISOString().slice(0,10));var c=(typeof RT!=='undefined'&&RT.d&&RT.d.cfg)||{};var tra=+c.traLuong||10;var y=+t.slice(0,4),m=+t.slice(5,7);if(+t.slice(8,10)<=tra){m--;if(m<1){m=12;y--}}return y+'-'+(m<10?'0':'')+m}
@@ -6492,6 +6578,6 @@ function bsCho28(){try{return bsAll().filter(r=>r.id===C.meId&&!r.dec).length}ca
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update().catch(function(){})})}).catch(function(){});
 /* 28/12: mở app luôn chạy bản code mới nhất. Bản trên máy khác bản trên mạng thì tải lại 1 lần */
-window.APPV='f179af2a56';
+window.APPV='837c2dce0e';
 function kiemBan(){if(navigator.onLine===false)return;fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/const V = '[a-z]+-([^']+)'/);if(!m||m[1]===APPV)return;var k='jrl_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}Promise.all(['./index.html','./config.js'].map(function(u){return fetch(u,{cache:'reload'}).catch(function(){})})).then(function(){return navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(function(r){return r&&r.update()})}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}
 kiemBan();document.addEventListener('visibilitychange',function(){if(!document.hidden)kiemBan()});</script></body></html>

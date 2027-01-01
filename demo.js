@@ -147,7 +147,7 @@ window.JERRY_CFG = { api: 'DEMO', ls: 'jbhdemo_' };
 const TZ = 'Asia/Ho_Chi_Minh';
 const PHIEN_BAN = '1.0';
 const SHEETS = {
-  CAIDAT: 'Cài đặt', COSO: 'Cơ sở', CA: 'Ca', NV: 'Nhân viên', TK: 'Tài khoản', VIEC: 'Việc mẫu', VS: 'Lịch vệ sinh', SOTAY: 'Sổ tay',
+  CAIDAT: 'Cài đặt', COSO: 'Cơ sở', CA: 'Ca', NV: 'Nhân viên', TK: 'Tài khoản', VIEC: 'Việc mẫu', VS: 'Lịch vệ sinh', SOTAY: 'Sổ tay', KHACH: 'Khách thu COD', KHD: 'Khách lấy hóa đơn',
   LICH: 'Lịch ca', DK: 'Đăng ký ca', CC: 'Chấm công', VC: 'Việc ca', BG: 'Bàn giao', DUYET: 'Duyệt', XN: 'Xin nghỉ',
   TIN: 'Tin nhắn', TP: 'Thưởng phạt', CHOT: 'Chốt tháng', HS: 'Hồ sơ yêu cầu', LOG: 'Log lỗi đăng nhập', NK: 'Nhật ký', LIXI: 'Lì xì', LE: 'Ngày lễ'
 };
@@ -161,6 +161,8 @@ const COLS = {
   'Lịch vệ sinh': ['Thứ', 'Nội dung'],
   'Ngày lễ': ['Ngày', 'Tên ngày lễ', 'Hệ số', 'Ghi chú'],
   'Sổ tay': ['Tên tài liệu', 'Mô tả', 'Link Google Drive', 'Hiện cho nhân viên'],
+  'Khách thu COD': ['Tên khách', 'Nhóm', 'Ghi chú', 'Ngày thêm', 'Hiện cho nhân viên'],
+  'Khách lấy hóa đơn': ['Tên khách', 'Ghi VAT trên bill', 'In phiếu giao hàng', 'Ghi chú', 'Ngày thêm', 'Hiện cho nhân viên'],
   'Lịch ca': ['Ngày', 'Mã NV', 'Cơ sở', 'Ca', 'Nguồn', 'Cập nhật'],
   'Đăng ký ca': ['Tuần', 'Mã NV', 'Ngày', 'Cơ sở', 'Ca', 'Ghi chú', 'Gửi lúc'],
   'Chấm công': ['Mã dòng', 'Ngày', 'Mã NV', 'Cơ sở', 'Ca', 'Vai', 'Giờ vào', 'Giờ ra', 'Muộn (phút)', 'Sớm (phút)', 'Ảnh vào', 'Ảnh ra', 'GPS vào', 'GPS ra', 'Xin bổ sung (phút)', 'Lý do bổ sung', 'Cảnh báo', 'Ghi chú', 'Vị trí chụp', 'AI vị trí', 'Về sớm (phút)', 'Lý do về sớm', 'Ảnh bổ sung'],
@@ -518,7 +520,7 @@ function khoiDong_(o, u) {
     shipLich: lichShip_(mon_(addD_(t, -14)), addD_(mon_(t), 13)),
     /* Tuyến ship: nhân viên 'ban' (xem, xếp tuyến, duyệt đơn shipper xin); quản lý, kế toán, lãnh đạo 'ql'. Vé 15 phút, app tự lấy vé mới */
     tuyenShip: linkTuyenShip_(u),
-    cfg: { traLuong: +cfg_('NGAY_TRA_LUONG', 10), hanQL: +cfg_('HAN_QUAN_LY', 6), hanKT: +cfg_('HAN_KE_TOAN', 8), sotay: soTay_() } };
+    cfg: { traLuong: +cfg_('NGAY_TRA_LUONG', 10), hanQL: +cfg_('HAN_QUAN_LY', 6), hanKT: +cfg_('HAN_KE_TOAN', 8), sotay: soTay_(), khach: khach_(), khd: khachHD_(), tenKhach: String(cfg_('TEN_BANG_KHACH', 'Khách thu COD') || 'Khách thu COD') } };
   /* quản lý (và lãnh đạo) lấy từ trang Nhân viên: app hiện đúng tên trong Sheet, không dùng tên mẫu */
   out.quanLy = NV.filter(r => vai_(r['Vai trò']) === 'ql' && r['Trạng thái'] !== 'Đã nghỉ').map(r => ({ id: r['Mã'], name: str_(r['Họ tên']), role: str_(r['Vai trò']) || 'Quản lý' }));
   if (u.vai !== 'nv') {
@@ -545,6 +547,18 @@ function thieuBG_(r, BGS, t, nowM) {
 }
 function num_(x) { return x === '' || x === null ? null : +x; }
 /** Tài liệu PDF hiện trong Sổ tay: lấy từ trang "Sổ tay" (có link, cột Hiện khác "không"). */
+/* 01/01 (23h): bảng tra cứu khách — quản lý/kế toán thêm dòng trong trang "Khách thu COD" là app tự cập nhật.
+   5 khách có "Ngày thêm" mới nhất (không ghi ngày thì lấy 5 dòng cuối) được đánh dấu MỚI. */
+function khach_() { let L = []; try { const R = rows_(SHEETS.KHACH).filter(r => String(r['Tên khách'] || '').trim() && String(r['Hiện cho nhân viên']).toLowerCase() !== 'không');
+  const ng = r => { const v = r['Ngày thêm']; if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd'); const m = String(v || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : String(v || ''); };
+  L = R.map((r, i) => ({ t: String(r['Tên khách']).trim(), n: String(r['Nhóm'] || '').trim(), g: str_(r['Ghi chú']), d: ng(r), i }));
+  const moi = L.slice().sort((a, b) => (b.d || '').localeCompare(a.d || '') || b.i - a.i).slice(0, 5); moi.forEach(x => x.moi = 1); L.forEach(x => delete x.i); } catch (e) { } return L; }
+/* 01/01 (23h15): bảng Khách lấy hóa đơn: tên, có ghi VAT trên bill không, có in phiếu giao hàng không, ghi chú. 5 khách mới nhất đánh dấu MỚI. */
+function khachHD_() { let L = []; try { const co = v => /^(có|co|x|yes|true)$/i.test(String(v === true ? 'x' : v || '').trim());
+  const R = rows_(SHEETS.KHD).filter(r => String(r['Tên khách'] || '').trim() && String(r['Hiện cho nhân viên']).toLowerCase() !== 'không');
+  const ng = r => { const v = r['Ngày thêm']; if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd'); const m = String(v || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : String(v || ''); };
+  L = R.map((r, i) => ({ t: String(r['Tên khách']).trim(), vat: co(r['Ghi VAT trên bill']) ? 1 : 0, phieu: co(r['In phiếu giao hàng']) ? 1 : 0, g: str_(r['Ghi chú']), d: ng(r), i }));
+  L.slice().sort((a, b) => (b.d || '').localeCompare(a.d || '') || b.i - a.i).slice(0, 5).forEach(x => x.moi = 1); L.forEach(x => delete x.i); } catch (e) { } return L; }
 function soTay_() { let L = []; try { L = rows_(SHEETS.SOTAY).filter(r => r['Tên tài liệu'] && String(r['Hiện cho nhân viên']).toLowerCase() !== 'không').map(r => [r['Tên tài liệu'], str_(r['Link Google Drive']), r['Mô tả'] || '']); } catch (e) { } return L.length ? L : safeJ_(cfg_('SO_TAY_PDF', '[]'), []); }
 function safeJ_(s, d) { try { return s ? JSON.parse(s) : d; } catch (e) { return d; } }
 function dmy_(d) { if (!d) return ''; if (String(d).indexOf('/') >= 0) return String(d); const p = String(d).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(d); }
@@ -1320,6 +1334,8 @@ function caiDatLanDau() {
   vd(SHEETS.VS, [['Thứ 2', 'Lau cửa; giá xe bánh; tủ đông'], ['Thứ 3', 'Chà sân ngoài; phân loại hộp/nắp; tủ đông'], ['Thứ 4', 'Lau cửa; giá xe bánh; tủ đông'], ['Thứ 5', 'Cọ dép; tủ đông'], ['Thứ 6', 'Lau thùng hộp/nắp; fill hộp nắp; tủ đông'], ['Thứ 7', 'Tủ đông'], ['Chủ nhật', 'Tủ đông']]);
   vd(SHEETS.NV, [['QL01', 'Quản lý bán hàng', 'Quản lý', '', '', '', '', '', '', '', 'Đang làm', ''], ['KT01', 'Kế toán', 'Kế toán', '', '', '', '', '', '', '', 'Đang làm', '']]);
   if (sh_(SHEETS.VIEC).getLastRow() < 2) napViecMau_();
+  try { const kd = sh_(SHEETS.KHD); kd.getRange(1, 8).setValue('Thêm một dòng là app tự cập nhật. Ghi VAT trên bill / In phiếu giao hàng chọn có hoặc không; 5 khách có Ngày thêm mới nhất hiện MỚI màu đỏ.').setFontColor('#6B7280').setFontStyle('italic'); [2, 3, 6].forEach(c => kd.getRange(2, c, 500, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['có', 'không'], true).build())); } catch (e) { }
+  try { const kh = sh_(SHEETS.KHACH); kh.getRange(1, 7).setValue('Thêm một dòng là app tự cập nhật. Nhóm gõ tự do (vd VAT, Thường); 5 khách có Ngày thêm mới nhất hiện MỚI màu đỏ. Hiện cho nhân viên = không để ẩn.').setFontColor('#6B7280').setFontStyle('italic'); kh.getRange(2, 4, 500, 1).setNumberFormat('dd/mm/yyyy'); kh.getRange(2, 5, 500, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['có', 'không'], true).build()); } catch (e) { }
   if (sh_(SHEETS.SOTAY).getLastRow() < 2) sh_(SHEETS.SOTAY).getRange(2, 1, 3, 4).setValues([['Quy định bán hàng', 'Giờ giấc, chấm công, lịch, lương, thưởng và lỗi', '', 'có'], ['Việc trong ca', 'Mốc giờ, 28 việc CV01–CV28, lịch vệ sinh, bàn giao', '', 'có'], ['Hướng dẫn dùng app', 'Cài app, đăng nhập, chấm công, bàn giao, xin nghỉ', '', 'có']]);
   // định dạng cột nhập
   [[SHEETS.NV, 'Vai trò', ['Nhân viên', 'Quản lý', 'Kế toán']], [SHEETS.NV, 'Trạng thái', ['Đang làm', 'Đã nghỉ']], [SHEETS.NV, 'Cơ sở', ['DVN', 'TC']], [SHEETS.NV, 'Xếp ca', ['x']], [SHEETS.VIEC, 'Mốc giờ', ['Đầu ca', 'Đơn sáng', 'Theo đơn', 'Báo cáo', 'Vệ sinh', 'Cuối ca']], [SHEETS.VIEC, 'Vai', ['NV1', 'NV2']], [SHEETS.VIEC, 'Cần ảnh', ['Có', 'Không']], [SHEETS.VIEC, 'Đang dùng', ['Có', 'Không']]].forEach(x => {
@@ -1336,7 +1352,7 @@ function caiDatLanDau() {
   baoUI_('Đã cài xong. Tiếp theo: điền trang "Nhân viên", "Cơ sở" (tọa độ GPS), rồi chọn menu Jerry Bán hàng → Cấp mật khẩu tạm.');
 }
 function napViecMau_() {
-  const T = [["CV01", "Đếm tồn đầu ca, kiểm tủ bánh (bánh xấu, lỗi, không đều → báo quản lý)", "Đầu ca", "NV2", "ABC", 3, null], ["CV02", "Kiểm nhiệt độ tủ và côn trùng", "Đầu ca", "NV2", "ABC", 0, null], ["CV03", "Ghi và in xong đơn sáng", "Đơn sáng", "NV1", "A", 0, null], ["CV04", "Gói ít nhất 50% số đơn trước 7h", "Đơn sáng", "NV2", "A", 0, null], ["CV05", "Giao ship lượt 1 / lượt 2", "Đơn sáng", "NV1", "A", 0, null], ["CV06", "Đơn nhận trong ca: đủ bánh gói 15–20 phút, chưa đủ 30–45 phút", "Theo đơn", "NV2", "ABC", 0, null], ["CV07", "Đơn bánh quy chưa có bánh: ghi bảng trắng, bàn giao ca sau", "Theo đơn", "NV2", "ABC", 0, null], ["CV08", "Đơn tỉnh, sỉ, lẻ: quay video đóng hàng, gửi Nhóm 1", "Theo đơn", "NV2", "ABC", 3, null], ["CV09", "Báo cáo ca về đơn: đã đi, còn tồn, lý do (9h ca A · 17h ca B)", "Báo cáo", "NV1", "AB", 0, null], ["CV10", "Báo tồn, date, nguyên vật liệu (10h · 16h)", "Báo cáo", "NV2", "AB", 0, null], ["CV11", "Kiểm tồn nguyên vật liệu (thứ 2, thứ 5)", "Báo cáo", "NV2", "B", 0, [1, 4]], ["CV12", "Lau cửa kính", "Vệ sinh", "NV2", "A", 3, null], ["CV13", "Vệ sinh tủ mát", "Vệ sinh", "NV2", "A", 3, null], ["CV14", "Vệ sinh khu rắc tira", "Vệ sinh", "NV2", "A", 3, null], ["CV15", "Dán nhãn khu bánh quy", "Vệ sinh", "NV2", "A", 0, null], ["CV16", "Vệ sinh theo lịch hôm nay", "Vệ sinh", "NV2", "ABC", 3, null], ["CV17", "Quét, lau nhà", "Vệ sinh", "NV2", "A", 3, null], ["CV18", "Đổ thùng rác, thay túi", "Vệ sinh", "NV1", "A", 0, null], ["CV19", "Ghi sổ nhập xuất tồn (qua app bán hàng)", "Cuối ca", "NV1", "A", 0, null], ["CV20", "Đối tồn cuối ca: thực tế – app bán hàng", "Cuối ca", "NV1", "ABC", 0, null], ["CV21", "Báo cáo bánh hỏng, hủy, NV mua", "Cuối ca", "NV1", "ABC", 0, null], ["CV22", "Bánh MÃ HỦY trả bếp", "Cuối ca", "NV2", "ABC", 0, null], ["CV23", "Vệ sinh khay", "Cuối ca", "NV2", "ABC", 0, null], ["CV24", "Xếp hộp, nắp theo size", "Cuối ca", "NV2", "ABC", 0, null], ["CV25", "Gom và phân loại túi nilon cũ, bìa", "Cuối ca", "NV2", "ABC", 0, null], ["CV26", "Đưa vật dụng, dép lên giá", "Cuối ca", "NV2", "ABC", 0, null], ["CV27", "Dọn bàn đóng đơn, cửa, khu kế toán", "Cuối ca", "NV1", "ABC", 0, null], ["CV28", "Bàn giao đơn và chứng từ (viết bàn giao)", "Cuối ca", "NV1", "ABC", 0, null]];
+  const T = [["CV01", "Đếm tồn đầu ca, kiểm tủ bánh (bánh xấu, lỗi, không đều → báo quản lý)", "Đầu ca", "NV2", "ABC", 3, null], ["CV02", "Kiểm nhiệt độ tủ và côn trùng", "Đầu ca", "NV2", "ABC", 0, null], ["CV03", "Ghi và in xong đơn sáng", "Đơn sáng", "NV1", "A", 0, null], ["CV04", "Gói ít nhất 50% số đơn trước 7h", "Đơn sáng", "NV2", "A", 0, null], ["CV05", "Giao ship lượt 1 / lượt 2", "Đơn sáng", "NV1", "A", 0, null], ["CV06", "Đơn nhận trong ca: đủ bánh gói 15–20 phút, chưa đủ 30–45 phút", "Theo đơn", "NV2", "ABC", 0, null], ["CV07", "Đơn bánh quy chưa có bánh: ghi bảng trắng, bàn giao ca sau", "Theo đơn", "NV2", "ABC", 0, null], ["CV08", "Đơn tỉnh, sỉ, lẻ: quay video đóng hàng, gửi Nhóm 1", "Theo đơn", "NV2", "ABC", 3, null], ["CV09", "Báo cáo ca về đơn: đã đi, còn tồn, lý do (9h ca A · 17h ca B)", "Báo cáo", "NV1", "AB", 0, null], ["CV10", "Báo tồn, date, nguyên vật liệu (10h · 16h)", "Báo cáo", "NV2", "AB", 0, null], ["CV11", "Kiểm tồn nguyên vật liệu (thứ 2, thứ 5)", "Báo cáo", "NV2", "B", 0, [1, 4]], ["CV12", "Lau cửa kính", "Vệ sinh", "NV2", "A", 3, null], ["CV13", "Vệ sinh tủ mát", "Vệ sinh", "NV2", "A", 3, null], ["CV14", "Vệ sinh khu rắc tira", "Vệ sinh", "NV2", "A", 3, null], ["CV15", "Dán nhãn khu bánh quy", "Vệ sinh", "NV2", "A", 0, null], ["CV16", "Vệ sinh theo lịch hôm nay", "Vệ sinh", "NV2", "ABC", 3, null], ["CV17", "Quét, lau nhà", "Vệ sinh", "NV2", "A", 3, null], ["CV18", "Đổ thùng rác, thay túi", "Vệ sinh", "NV1", "A", 0, null], ["CV19", "Ghi sổ nhập xuất tồn (qua app bán hàng)", "Cuối ca", "NV1", "ABC", 0, null], ["CV20", "Đối tồn cuối ca: thực tế – app bán hàng", "Cuối ca", "NV1", "ABC", 0, null], ["CV21", "Báo cáo bánh hỏng, hủy, NV mua", "Cuối ca", "NV1", "ABC", 0, null], ["CV22", "Bánh MÃ HỦY trả bếp", "Cuối ca", "NV2", "ABC", 0, null], ["CV23", "Vệ sinh khay", "Cuối ca", "NV2", "ABC", 0, null], ["CV24", "Xếp hộp, nắp theo size", "Cuối ca", "NV2", "ABC", 0, null], ["CV25", "Gom và phân loại túi nilon cũ, bìa", "Cuối ca", "NV2", "ABC", 0, null], ["CV26", "Đưa vật dụng, dép lên giá", "Cuối ca", "NV2", "ABC", 0, null], ["CV27", "Dọn bàn đóng đơn, cửa, khu kế toán", "Cuối ca", "NV1", "ABC", 0, null], ["CV28", "Bàn giao đơn và chứng từ (viết bàn giao)", "Cuối ca", "NV1", "ABC", 0, null]];
   const rows = T.map(t => [t[0], t[1], t[2], t[3], t[4].indexOf('A') >= 0 ? 'x' : '', t[4].indexOf('B') >= 0 ? 'x' : '', t[4].indexOf('C') >= 0 ? 'x' : ''].concat([1, 2, 3, 4, 5, 6, 0].map(w => !t[6] || t[6].indexOf(w) >= 0 ? 'x' : '')).concat([t[5] ? 'Có' : 'Không', t[5] || '', '', 'Có']));
   sh_(SHEETS.VIEC).getRange(2, 1, rows.length, rows[0].length).setValues(rows);
 }
@@ -1455,6 +1471,22 @@ function doiMaNhanVien() {
 
 /* ===== dữ liệu mẫu cho bản demo (chạy trong phạm vi máy chủ) ===== */
 function seedDemo_() {
+  try {
+  add_(SHEETS.KHACH, { 'Tên khách': 'OCTOBER VĂN QUÁN', 'Nhóm': 'VAT', 'Ghi chú': '', 'Ngày thêm': '2026-11-02', 'Hiện cho nhân viên': 'có' });
+  add_(SHEETS.KHACH, { 'Tên khách': 'LUCIFIC 18 HÀNG THÙNG', 'Nhóm': 'VAT', 'Ghi chú': '', 'Ngày thêm': '2026-11-03', 'Hiện cho nhân viên': 'có' });
+  add_(SHEETS.KHACH, { 'Tên khách': 'Bold Eco', 'Nhóm': 'VAT', 'Ghi chú': 'Xuất VAT mọi đơn, gửi email kế toán', 'Ngày thêm': '2026-11-05', 'Hiện cho nhân viên': 'có' });
+  add_(SHEETS.KHACH, { 'Tên khách': 'HANASHI DƯƠNG NỘI', 'Nhóm': '', 'Ghi chú': '', 'Ngày thêm': '2026-11-10', 'Hiện cho nhân viên': 'có' });
+  add_(SHEETS.KHACH, { 'Tên khách': 'FOLDERS', 'Nhóm': '', 'Ghi chú': '', 'Ngày thêm': '2026-11-12', 'Hiện cho nhân viên': 'có' });
+  add_(SHEETS.KHACH, { 'Tên khách': 'PHIIN CF', 'Nhóm': '', 'Ghi chú': '', 'Ngày thêm': '2026-11-20', 'Hiện cho nhân viên': 'có' });
+  add_(SHEETS.KHACH, { 'Tên khách': 'GAMUDA', 'Nhóm': '', 'Ghi chú': 'Thu theo tuần, đơn đầu tiên của tuần mới báo ship thu tổng tiền tuần trước', 'Ngày thêm': '2026-12-20', 'Hiện cho nhân viên': 'có' });
+  add_(SHEETS.KHACH, { 'Tên khách': 'CHINI TEA', 'Nhóm': '', 'Ghi chú': '', 'Ngày thêm': '2026-12-22', 'Hiện cho nhân viên': 'có' });
+  add_(SHEETS.KHACH, { 'Tên khách': 'TÁM 19 HÀNG CHĨNH', 'Nhóm': '', 'Ghi chú': '', 'Ngày thêm': '2026-12-26', 'Hiện cho nhân viên': 'có' });
+  add_(SHEETS.KHACH, { 'Tên khách': 'HAVEN', 'Nhóm': 'VAT', 'Ghi chú': '', 'Ngày thêm': '2026-12-28', 'Hiện cho nhân viên': 'có' });
+  add_(SHEETS.KHACH, { 'Tên khách': 'KÉN GIAO LƯU/ ĐẠI MỖ', 'Nhóm': '', 'Ghi chú': '', 'Ngày thêm': '2026-12-30', 'Hiện cho nhân viên': 'có' });
+  add_(SHEETS.KHD, { 'Tên khách': 'Bold Eco', 'Ghi VAT trên bill': 'có', 'In phiếu giao hàng': 'có', 'Ghi chú': 'Gửi hóa đơn cho kế toán trong ngày', 'Ngày thêm': '2026-11-05', 'Hiện cho nhân viên': 'có' });
+  add_(SHEETS.KHD, { 'Tên khách': 'HANASHI ĐỊNH CÔNG', 'Ghi VAT trên bill': 'có', 'In phiếu giao hàng': 'không', 'Ghi chú': '', 'Ngày thêm': '2026-11-10', 'Hiện cho nhân viên': 'có' });
+  add_(SHEETS.KHD, { 'Tên khách': 'LUCIFIC 80 TRẦN NHẬT DUẬT', 'Ghi VAT trên bill': 'không', 'In phiếu giao hàng': 'có', 'Ghi chú': 'Kẹp phiếu giao hàng vào túi', 'Ngày thêm': '2026-12-28', 'Hiện cho nhân viên': 'có' });
+  } catch (e) { }
   const t = today_(); const svg = (txt, bg) => 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><rect width="160" height="120" fill="' + bg + '"/><rect x="18" y="62" width="124" height="40" rx="6" fill="#fff" opacity=".55"/><text x="80" y="88" font-size="15" text-anchor="middle" fill="#3E2216" font-family="sans-serif">' + txt + '</text></svg>');
   // cơ sở + ảnh mẫu vị trí
   const cs = sh_(SHEETS.COSO); cs.d = [cs.d[0]];
